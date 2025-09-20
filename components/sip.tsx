@@ -1,12 +1,16 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Card } from './ui/card'
 import { Input } from './ui/input'
 import { Button } from './ui/button'
 import { Badge } from './ui/badge'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion'
 import { Calendar, Pause, Search, Wallet } from 'lucide-react'
 import { Play } from 'lucide-react'
+import SipCalculator from './sip-calculator'
+import pb from '@/lib/pb'
+import { id } from 'date-fns/locale'
 
 const Sip = () => {
   const [searchQuery, setSearchQuery] = useState('')
@@ -17,45 +21,40 @@ const Sip = () => {
   const [sipAmount, setSipAmount] = useState('')
   const [sipFrequency, setSipFrequency] = useState('Monthly')
   const [isLoading, setIsLoading] = useState(false)
-  
-  // Active SIPs State (now dynamic)
-  const [activeSIPs, setActiveSIPs] = useState([
-    {
-      name: "Reliance Growth SIP",
-      amount: "₹5,000",
-      frequency: "Monthly",
-      nextDate: "25 Sep",
-      returns: "+12.4%",
-      status: "active",
-    },
-    {
-      name: "Tech Sector SIP",
-      amount: "₹3,000",
-      frequency: "Monthly",
-      nextDate: "28 Sep",
-      returns: "+8.7%",
-      status: "active",
-    },
-    {
-      name: "Banking Index SIP",
-      amount: "₹2,500",
-      frequency: "Weekly",
-      nextDate: "22 Sep",
-      returns: "+15.2%",
-      status: "paused",
-    },
-  ])
+  const [sipSuggestions, setSipSuggestions] = useState([])
+  const [activeSIPs, setActiveSIPs] = useState([])
 
-  const sipSuggestions = [
-    { name: "Diversified Equity", risk: "Moderate", minAmount: "₹500", expectedReturn: "12-15%" },
-    { name: "Large Cap Stable", risk: "Low", minAmount: "₹1,000", expectedReturn: "10-12%" },
-    { name: "Small Cap Growth", risk: "High", minAmount: "₹2,000", expectedReturn: "15-20%" },
-    { name: "Mid Cap Balanced", risk: "Moderate", minAmount: "₹1,500", expectedReturn: "13-16%" },
-    { name: "ELSS Tax Saver", risk: "Moderate", minAmount: "₹500", expectedReturn: "11-14%" },
-    { name: "International Fund", risk: "High", minAmount: "₹3,000", expectedReturn: "14-18%" },
-  ]
+  useEffect(()=> {
+    async function getData() {
+      try {
+        const records = await pb.collection('mutual_funds').getFullList();
+        const investmentRecords = await pb.collection('mutual_funds_investments').getFullList();
+        
+        console.log('Investment records response:', investmentRecords);
+        if (investmentRecords && investmentRecords.length > 0) {
+          const activeSIPsData = investmentRecords.map((record: any) => record.data);
+          setActiveSIPs(activeSIPsData);
+        } else {
+          console.log('No investment records found');
+          setActiveSIPs([]);
+        }
+        const transformedData = records[0]?.data?.map((fund: any) => ({
+          name: fund.fund_name,
+          risk: fund.risk_level,
+          minAmount: "₹500",
+          expectedReturn: fund.expected_returns_pa,
+          fundType: fund.fund_type
+        })) || []
+        
+        setSipSuggestions(transformedData)
+      } catch (error) {
+        console.error('Error fetching mutual funds:', error)
+      }
+    } 
+    getData()
+  }, [])
 
-  const filteredSuggestions = sipSuggestions.filter(sip => 
+  const filteredSuggestions = sipSuggestions.filter((sip: any) => 
     sip.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     sip.risk.toLowerCase().includes(searchQuery.toLowerCase())
   )
@@ -68,39 +67,39 @@ const Sip = () => {
     setIsModalOpen(true)
   }
 
-  const handleConfirmPurchase = async () => {
+  const handleConfirmPurchase = async (id: string) => {
     if (!selectedSip || !sipAmount) return
     
     setIsLoading(true)
+
+    // const check  = pb.collection('mutual_funds_investments').getOne('RECORD_ID', {fund_name});
     
     try {
-      // Simulate API call delay
-      await new Promise(resolve => setTimeout(resolve, 1500))
-      
-      // Create new SIP entry
       const newSIP = {
         name: selectedSip.name,
         amount: `₹${parseInt(sipAmount).toLocaleString()}`,
         frequency: sipFrequency,
         nextDate: getNextSipDate(sipFrequency),
-        returns: '+0.0%', // New SIP starts with 0% returns
+        returns: '+0.0%',
         status: 'active',
       }
       
-      // Add to active SIPs
-      setActiveSIPs(prev => [...prev, newSIP])
+      await pb.collection('mutual_funds_investments').create({data: newSIP, user_id: pb.authStore.model?.id});
       
-      // Reset form and close modal
-      resetModal()
+      // Refresh the active SIPs list after successful creation
+      const updatedInvestmentRecords = await pb.collection('mutual_funds_investments').getFullList();
+      if (updatedInvestmentRecords && updatedInvestmentRecords.length > 0) {
+        const activeSIPsData = updatedInvestmentRecords.map((record: any) => record.data);
+        setActiveSIPs(activeSIPsData);
+      }
       
-      // Show success message (you can implement toast notifications here)
-      alert(`Successfully started ${selectedSip.name} SIP with ₹${parseInt(sipAmount).toLocaleString()} ${sipFrequency.toLowerCase()} investment!`)
-      
+      console.log('New SIP created successfully');
     } catch (error) {
       console.error('Error starting SIP:', error)
       alert('Failed to start SIP. Please try again.')
     } finally {
       setIsLoading(false)
+      setIsModalOpen(false)
     }
   }
 
@@ -134,6 +133,26 @@ const Sip = () => {
 
   return (
     <div className="space-y-6 lg:space-y-8">
+            {/* SIP Calculator Section - Accordion */}
+            <Accordion type="single" collapsible className="w-full">
+              <AccordionItem value="sip-calculator" className="border rounded-lg">
+                <AccordionTrigger className="px-4 py-4 hover:no-underline">
+                  <div className="flex items-center gap-3 text-left">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      <Wallet className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-semibold text-foreground">SIP Calculator</h2>
+                      <p className="text-sm text-muted-foreground">Plan and calculate your systematic investment returns</p>
+                    </div>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="px-4 pb-4">
+                  <SipCalculator />
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+
             {/* Minimal SIP Overview */}
             <Card className="relative overflow-hidden p-4 lg:p-6">
               {/* Subtle Background */}
@@ -148,17 +167,18 @@ const Sip = () => {
                       <Wallet className="w-4 h-4 text-primary" />
                       <span className="text-xs text-muted-foreground">Monthly Investment</span>
                     </div>
-                    <h2 className="text-2xl lg:text-3xl font-bold text-foreground">₹10,500</h2>
+                    <h2 className="text-2xl lg:text-3xl font-bold text-foreground">
+                      ₹{activeSIPs.reduce((total: number, sip: any) => {
+                        const amount = parseInt(sip.amount?.replace('₹', '').replace(',', '') || '0');
+                        return total + (sip.frequency === 'Monthly' ? amount : 0);
+                      }, 0).toLocaleString()}
+                    </h2>
                   </div>
 
                   {/* Stats */}
                   <div className="flex gap-6 text-right">
                     <div>
-                      <p className="text-lg font-semibold text-emerald-500">+11.8%</p>
-                      <p className="text-xs text-muted-foreground">Returns</p>
-                    </div>
-                    <div>
-                      <p className="text-lg font-semibold text-foreground">3</p>
+                      <p className="text-lg font-semibold text-foreground">{activeSIPs.length}</p>
                       <p className="text-xs text-muted-foreground">Active</p>
                     </div>
                   </div>
@@ -243,8 +263,9 @@ const Sip = () => {
                         <div className="flex items-start justify-between">
                           <div className="flex-1">
                             <h4 className="font-semibold text-foreground text-sm lg:text-base">{suggestion.name}</h4>
+                            <p className="text-xs text-muted-foreground mt-1">{suggestion.fundType}</p>
                             <div className="flex items-center gap-3 mt-2">
-                              <Badge  className="text-xs">
+                              <Badge className="text-xs">
                                 {suggestion.risk} Risk
                               </Badge>
                               <span className="text-xs text-muted-foreground">Min: {suggestion.minAmount}</span>
@@ -377,7 +398,7 @@ const Sip = () => {
                     Cancel
                   </Button>
                   <Button 
-                    onClick={handleConfirmPurchase} 
+                    onClick={() => handleConfirmPurchase(selectedSip?.id)} 
                     disabled={isLoading || !sipAmount || parseInt(sipAmount) < parseInt(selectedSip?.minAmount?.replace('₹', '').replace(',', '') || '0')}
                     className="min-w-[100px]"
                   >

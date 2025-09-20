@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { AppHeader } from "@/components/app-header"
 import { TabNavigation } from "@/components/tab-navigation"
 import { PortfolioOverview } from "@/components/portfolio-overview"
@@ -27,6 +27,7 @@ import {
   Star,
 } from "lucide-react"
 import Sip from "@/components/sip"
+import pb from "@/lib/pb"
 
 interface Stock {
   symbol: string
@@ -37,6 +38,21 @@ interface Stock {
   rating: number
 }
 
+interface CompanyData {
+  id: string
+  collectionId: string
+  collectionName: string
+  company_name: string
+  created: string
+  dividend_yield_percent: number
+  isin_code: string
+  market_cap_category: string
+  market_cap_inr_crore: number
+  pe_ratio: number
+  symbol: string
+  updated: string
+}
+
 export default function PaisabuddyApp() {
   const [activeTab, setActiveTab] = useState("explore")
   const [portfolioValue] = useState(485750)
@@ -44,32 +60,41 @@ export default function PaisabuddyApp() {
   const [totalReturns] = useState(8.67)
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null)
   const [isStockModalOpen, setIsStockModalOpen] = useState(false)
+  const [trendingStocks, setTrendingStocks] = useState<CompanyData[]>([])
+  const [loading, setLoading] = useState(true)
 
-  const handleStockClick = (stockData: any) => {
+  const handleStockClick = (stockData: CompanyData) => {
     const stock: Stock = {
       symbol: stockData.symbol,
-      name: stockData.name,
-      price: parseFloat(stockData.price.replace('₹', '').replace(',', '')),
-      change: parseFloat(stockData.change.replace('%', '').replace('+', '')),
-      category: "Large Cap", // Default category
-      rating: 4, // Default rating
+      name: stockData.company_name,
+      price: Math.floor(Math.random() * 2000) + 500, // Generate random price for demo
+      change: (Math.random() * 10 - 5), // Generate random change between -5% to +5%
+      category: stockData.market_cap_category,
+      rating: Math.floor(Math.random() * 2) + 4, // Random rating 4-5
     }
     setSelectedStock(stock)
     setIsStockModalOpen(true)
   }
 
+  useEffect(() => {
+    async function getData() {
+      try {
+        setLoading(true)
+        const records = await pb.collection('Company').getList(1, 10);
+        setTrendingStocks(records.items as CompanyData[])
+      } catch (error) {
+        console.error('Error fetching company records:', error)
+      } finally {
+        setLoading(false)
+      }
+    } 
+    getData()
+  }, [])
+
   const handleCloseStockModal = () => {
     setIsStockModalOpen(false)
     setSelectedStock(null)
   }
-
-  const trendingStocks = [
-    { symbol: "RELIANCE", name: "Reliance Industries", price: "₹2,847", change: "+2.4%", trend: "up" },
-    { symbol: "TCS", name: "Tata Consultancy Services", price: "₹4,123", change: "+1.8%", trend: "up" },
-    { symbol: "HDFCBANK", name: "HDFC Bank", price: "₹1,654", change: "-0.5%", trend: "down" },
-    { symbol: "INFY", name: "Infosys", price: "₹1,789", change: "+3.2%", trend: "up" },
-    { symbol: "ICICIBANK", name: "ICICI Bank", price: "₹1,234", change: "+1.1%", trend: "up" },
-  ]
 
   const categories = [
     { name: "Large Cap", count: "150+ stocks", color: "bg-emerald-500" },
@@ -170,7 +195,7 @@ export default function PaisabuddyApp() {
               {/* Left Column - Categories */}
               <div className="space-y-6">
                 <h2 className="text-xl font-semibold text-foreground">Market Categories</h2>
-                <div className="space-y-4">
+                <div className="space-y-4 md:grid md:grid-cols-2 md:gap-4 lg:gap-6">
                   {categories.map((category) => (
                     <Card key={category.name} className="p-6 bg-gradient-to-br from-card to-card/50 border-border/50 hover:shadow-lg transition-all cursor-pointer">
                       <div className={`w-12 h-12 ${category.color} rounded-lg mb-4 flex items-center justify-center`}>
@@ -193,32 +218,70 @@ export default function PaisabuddyApp() {
                   </Badge>
                 </div>
                 <div className="grid gap-4">
-                  {trendingStocks.map((stock) => (
-                    <Card 
-                      key={stock.symbol} 
-                      className="p-6 bg-gradient-to-r from-card to-card/80 border-border/50 hover:shadow-lg transition-all cursor-pointer"
-                      onClick={() => handleStockClick(stock)}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                          <div className="w-14 h-14 bg-gradient-to-br from-primary to-primary/80 rounded-xl flex items-center justify-center">
-                            <span className="text-sm font-bold text-white">{stock.symbol.slice(0, 3)}</span>
+                  {loading ? (
+                    // Loading skeleton
+                    Array.from({ length: 5 }).map((_, index) => (
+                      <Card key={index} className="p-6 bg-gradient-to-r from-card to-card/80 border-border/50">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-4">
+                            <div className="w-14 h-14 bg-gray-200 rounded-xl animate-pulse"></div>
+                            <div>
+                              <div className="h-5 bg-gray-200 rounded animate-pulse mb-2 w-24"></div>
+                              <div className="h-4 bg-gray-200 rounded animate-pulse w-32"></div>
+                            </div>
                           </div>
-                          <div>
-                            <h3 className="font-semibold text-foreground text-lg">{stock.symbol}</h3>
-                            <p className="text-muted-foreground">{stock.name}</p>
+                          <div className="text-right">
+                            <div className="h-6 bg-gray-200 rounded animate-pulse mb-2 w-20"></div>
+                            <div className="h-4 bg-gray-200 rounded animate-pulse w-16"></div>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className="font-bold text-foreground text-xl">{stock.price}</p>
-                          <p className={`text-sm flex items-center gap-1 justify-end ${stock.trend === "up" ? "text-emerald-500" : "text-red-500"}`}>
-                            {stock.trend === "up" ? <TrendingUp className="w-4 h-4" /> : <TrendingUp className="w-4 h-4 rotate-180" />}
-                            {stock.change}
-                          </p>
-                        </div>
-                      </div>
-                    </Card>
-                  ))}
+                      </Card>
+                    ))
+                  ) : (
+                    trendingStocks.map((stock) => {
+                      const randomPrice = Math.floor(Math.random() * 2000) + 500;
+                      const randomChange = (Math.random() * 10 - 5).toFixed(2);
+                      const isPositive = parseFloat(randomChange) >= 0;
+                      
+                      return (
+                        <Card 
+                          key={stock.id} 
+                          className="p-6 bg-gradient-to-r from-card to-card/80 border-border/50 hover:shadow-lg transition-all cursor-pointer"
+                          onClick={() => handleStockClick(stock)}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                              <div className="w-14 h-14 bg-gradient-to-br from-primary to-primary/80 rounded-xl flex items-center justify-center">
+                                <span className="text-sm font-bold text-white">{stock.symbol.slice(0, 3)}</span>
+                              </div>
+                              <div>
+                                <h3 className="font-semibold text-foreground text-lg">{stock.symbol}</h3>
+                                <p className="text-muted-foreground text-sm truncate max-w-[200px]">{stock.company_name}</p>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <Badge variant="secondary" className="text-xs capitalize">
+                                    {stock.market_cap_category}
+                                  </Badge>
+                                  <span className="text-xs text-muted-foreground">
+                                    PE: {stock.pe_ratio}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-bold text-foreground text-xl">₹{randomPrice.toLocaleString()}</p>
+                              <p className={`text-sm flex items-center gap-1 justify-end ${isPositive ? "text-emerald-500" : "text-red-500"}`}>
+                                {isPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingUp className="w-4 h-4 rotate-180" />}
+                                {isPositive ? '+' : ''}{randomChange}%
+                              </p>
+                              <div className="text-xs text-muted-foreground mt-1">
+                                Div Yield: {stock.dividend_yield_percent}%
+                              </div>
+                            </div>
+                          </div>
+                        </Card>
+                      )
+                    })
+                  )}
                 </div>
               </div>
             </div>
@@ -251,31 +314,64 @@ export default function PaisabuddyApp() {
                   </Badge>
                 </div>
                 <div className="space-y-3">
-                  {trendingStocks.map((stock) => (
-                    <Card 
-                      key={stock.symbol} 
-                      className="p-4 bg-gradient-to-r from-card to-card/80 border-border/50 cursor-pointer hover:shadow-md transition-all"
-                      onClick={() => handleStockClick(stock)}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary/80 rounded-lg flex items-center justify-center">
-                            <span className="text-xs font-bold text-white">{stock.symbol.slice(0, 2)}</span>
+                  {loading ? (
+                    // Loading skeleton for mobile
+                    Array.from({ length: 5 }).map((_, index) => (
+                      <Card key={index} className="p-4 bg-gradient-to-r from-card to-card/80 border-border/50">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-gray-200 rounded-lg animate-pulse"></div>
+                            <div>
+                              <div className="h-4 bg-gray-200 rounded animate-pulse mb-1 w-16"></div>
+                              <div className="h-3 bg-gray-200 rounded animate-pulse w-24"></div>
+                            </div>
                           </div>
-                          <div>
-                            <h3 className="font-medium text-foreground">{stock.symbol}</h3>
-                            <p className="text-sm text-muted-foreground">{stock.name}</p>
+                          <div className="text-right">
+                            <div className="h-4 bg-gray-200 rounded animate-pulse mb-1 w-16"></div>
+                            <div className="h-3 bg-gray-200 rounded animate-pulse w-12"></div>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className="font-semibold text-foreground">{stock.price}</p>
-                          <p className={`text-sm ${stock.trend === "up" ? "text-emerald-500" : "text-red-500"}`}>
-                            {stock.change}
-                          </p>
-                        </div>
-                      </div>
-                    </Card>
-                  ))}
+                      </Card>
+                    ))
+                  ) : (
+                    trendingStocks.map((stock) => {
+                      const randomPrice = Math.floor(Math.random() * 2000) + 500;
+                      const randomChange = (Math.random() * 10 - 5).toFixed(2);
+                      const isPositive = parseFloat(randomChange) >= 0;
+                      
+                      return (
+                        <Card 
+                          key={stock.id} 
+                          className="p-4 bg-gradient-to-r from-card to-card/80 border-border/50 cursor-pointer hover:shadow-md transition-all"
+                          onClick={() => handleStockClick(stock)}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary/80 rounded-lg flex items-center justify-center">
+                                <span className="text-xs font-bold text-white">{stock.symbol.slice(0, 2)}</span>
+                              </div>
+                              <div>
+                                <h3 className="font-medium text-foreground">{stock.symbol}</h3>
+                                <p className="text-sm text-muted-foreground truncate max-w-[140px]">{stock.company_name}</p>
+                                <Badge variant="secondary" className="text-xs capitalize mt-1">
+                                  {stock.market_cap_category}
+                                </Badge>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-semibold text-foreground">₹{randomPrice.toLocaleString()}</p>
+                              <p className={`text-sm ${isPositive ? "text-emerald-500" : "text-red-500"}`}>
+                                {isPositive ? '+' : ''}{randomChange}%
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                PE: {stock.pe_ratio}
+                              </p>
+                            </div>
+                          </div>
+                        </Card>
+                      )
+                    })
+                  )}
                 </div>
               </div>
             </div>
