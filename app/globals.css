@@ -164,7 +164,23 @@
 }
 
 .gradient-paisabuddy {
-  background: linear-gradient(135deg, var(--paisabuddy-primary) 0%, var(--paisabuddy-primary-light) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--paisabuddy-primary) 0%,
+    var(--paisabuddy-primary-light) 60%
+  );
+}
+
+.gradient-paisabuddy-text {
+  background: linear-gradient(
+    135deg,
+    var(--paisabuddy-primary) 0%,
+    var(--paisabuddy-primary-light) 60%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 /* Added safe custom animations to replace tw-animate-css */

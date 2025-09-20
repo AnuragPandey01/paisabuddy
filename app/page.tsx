@@ -1,9 +1,16 @@
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { SandboxHeader } from "@/components/sandbox-header"
-import Link from "next/link"
-import { TrendingUp, BookOpen, Shield, BarChart3, Users, Award } from "lucide-react"
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { SandboxHeader } from "@/components/sandbox-header";
+import Link from "next/link";
+import {
+  TrendingUp,
+  BookOpen,
+  Shield,
+  BarChart3,
+  Users,
+  Award,
+} from "lucide-react";
 
 export default function LandingPage() {
   return (
@@ -13,17 +20,22 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section className="pt-20 pb-16 px-4">
         <div className="max-w-6xl mx-auto text-center">
-          <Badge variant="secondary" className="mb-6 bg-white/80 text-paisabuddy-primary border-paisabuddy-primary/20">
+          <Badge
+            variant="secondary"
+            className="mb-6 bg-white/80 text-paisabuddy-primary border-paisabuddy-primary/20"
+          >
             India's #1 Financial Learning Platform
           </Badge>
 
           <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6 text-balance">
-            Master Money, <span className="gradient-paisabuddy  bg-clip-text text-transparent">Build Wealth</span>
+            Master Money,{" "}
+            <span className="gradient-paisabuddy-text">Build Wealth</span>
           </h1>
 
           <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto text-pretty">
-            Learn personal finance through interactive lessons, practice with virtual trading, and protect yourself from
-            fraud. All in one comprehensive platform.
+            Learn personal finance through interactive lessons, practice with
+            virtual trading, and protect yourself from fraud. All in one
+            comprehensive platform.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
@@ -67,9 +79,12 @@ export default function LandingPage() {
       <section className="py-16 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Everything You Need to Master Finance</h2>
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+              Everything You Need to Master Finance
+            </h2>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              From basic budgeting to advanced investing, we've got you covered with hands-on learning
+              From basic budgeting to advanced investing, we've got you covered
+              with hands-on learning
             </p>
           </div>
 
@@ -80,9 +95,12 @@ export default function LandingPage() {
                 <div className="w-12 h-12 gradient-paisabuddy rounded-xl flex items-center justify-center mb-6">
                   <TrendingUp className="w-6 h-6 text-white" />
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">Virtual Trading Simulator</h3>
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">
+                  Virtual Trading Simulator
+                </h3>
                 <p className="text-gray-600 mb-4">
-                  Practice buying and selling stocks with virtual money. Learn market dynamics without any real risk.
+                  Practice buying and selling stocks with virtual money. Learn
+                  market dynamics without any real risk.
                 </p>
                 <ul className="text-sm text-gray-500 space-y-2">
                   <li>• Real-time stock prices</li>
@@ -91,7 +109,10 @@ export default function LandingPage() {
                   <li>• Performance analytics</li>
                 </ul>
                 <Link href="/simulator">
-                  <Button variant="ghost" className="mt-4 text-paisabuddy-primary hover:bg-paisabuddy-lavender">
+                  <Button
+                    variant="ghost"
+                    className="mt-4 text-paisabuddy-primary hover:bg-paisabuddy-lavender"
+                  >
                     Try Simulator →
                   </Button>
                 </Link>
@@ -104,9 +125,12 @@ export default function LandingPage() {
                 <div className="w-12 h-12 bg-paisabuddy-mint rounded-xl flex items-center justify-center mb-6">
                   <BookOpen className="w-6 h-6 text-white" />
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">Interactive Lessons</h3>
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">
+                  Interactive Lessons
+                </h3>
                 <p className="text-gray-600 mb-4">
-                  Learn through engaging content, quizzes, and real-world examples. Build knowledge step by step.
+                  Learn through engaging content, quizzes, and real-world
+                  examples. Build knowledge step by step.
                 </p>
                 <ul className="text-sm text-gray-500 space-y-2">
                   <li>• Beginner to advanced topics</li>
@@ -115,7 +139,10 @@ export default function LandingPage() {
                   <li>• Earn XP and badges</li>
                 </ul>
                 <Link href="/learn">
-                  <Button variant="ghost" className="mt-4 text-paisabuddy-mint hover:bg-green-50">
+                  <Button
+                    variant="ghost"
+                    className="mt-4 text-paisabuddy-mint hover:bg-green-50"
+                  >
                     Start Learning →
                   </Button>
                 </Link>
@@ -128,9 +155,12 @@ export default function LandingPage() {
                 <div className="w-12 h-12 bg-paisabuddy-rose rounded-xl flex items-center justify-center mb-6">
                   <Shield className="w-6 h-6 text-white" />
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-3">Fraud Protection Training</h3>
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">
+                  Fraud Protection Training
+                </h3>
                 <p className="text-gray-600 mb-4">
-                  Learn to identify and avoid financial scams. Practice with real-world scenarios in a safe environment.
+                  Learn to identify and avoid financial scams. Practice with
+                  real-world scenarios in a safe environment.
                 </p>
                 <ul className="text-sm text-gray-500 space-y-2">
                   <li>• Real fraud scenarios</li>
@@ -139,7 +169,10 @@ export default function LandingPage() {
                   <li>• Instant feedback</li>
                 </ul>
                 <Link href="/fraud">
-                  <Button variant="ghost" className="mt-4 text-paisabuddy-rose hover:bg-red-50">
+                  <Button
+                    variant="ghost"
+                    className="mt-4 text-paisabuddy-rose hover:bg-red-50"
+                  >
                     Learn Protection →
                   </Button>
                 </Link>
@@ -154,20 +187,30 @@ export default function LandingPage() {
         <div className="max-w-4xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div>
-              <div className="text-3xl font-bold text-paisabuddy-primary mb-2">10K+</div>
+              <div className="text-3xl font-bold text-paisabuddy-primary mb-2">
+                10K+
+              </div>
               <div className="text-sm text-gray-600">Active Users</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-paisabuddy-primary mb-2">50+</div>
+              <div className="text-3xl font-bold text-paisabuddy-primary mb-2">
+                50+
+              </div>
               <div className="text-sm text-gray-600">Lessons</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-paisabuddy-primary mb-2">100+</div>
+              <div className="text-3xl font-bold text-paisabuddy-primary mb-2">
+                100+
+              </div>
               <div className="text-sm text-gray-600">Fraud Scenarios</div>
             </div>
             <div>
-              <div className="text-3xl font-bold text-paisabuddy-primary mb-2">₹1Cr+</div>
-              <div className="text-sm text-gray-600">Virtual Trading Volume</div>
+              <div className="text-3xl font-bold text-paisabuddy-primary mb-2">
+                ₹1Cr+
+              </div>
+              <div className="text-sm text-gray-600">
+                Virtual Trading Volume
+              </div>
             </div>
           </div>
         </div>
@@ -178,9 +221,12 @@ export default function LandingPage() {
         <div className="max-w-4xl mx-auto text-center">
           <Card className="rounded-2xl shadow-paisabuddy border-0 gradient-paisabuddy text-white">
             <CardContent className="p-12">
-              <h2 className="text-3xl font-bold mb-4">Ready to Start Your Financial Journey?</h2>
+              <h2 className="text-3xl font-bold mb-4">
+                Ready to Start Your Financial Journey?
+              </h2>
               <p className="text-lg mb-8 text-white/90">
-                Join thousands of Indians who are already building their financial future with Paisabuddy
+                Join thousands of Indians who are already building their
+                financial future with Paisabuddy
               </p>
               <Link href="/dashboard">
                 <Button
@@ -201,7 +247,9 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2">
             <BarChart3 className="w-6 h-6 text-paisabuddy-primary" />
-            <span className="font-semibold text-paisabuddy-primary">Paisabuddy</span>
+            <span className="font-semibold text-paisabuddy-primary">
+              Paisabuddy
+            </span>
           </div>
           <div className="flex gap-6 text-sm text-gray-600">
             <Link href="/learn" className="hover:text-paisabuddy-primary">
@@ -213,13 +261,18 @@ export default function LandingPage() {
             <Link href="/fraud" className="hover:text-paisabuddy-primary">
               Fraud Protection
             </Link>
-            <Link href="/admin-preview" className="hover:text-paisabuddy-primary">
+            <Link
+              href="/admin-preview"
+              className="hover:text-paisabuddy-primary"
+            >
               Admin
             </Link>
           </div>
-          <div className="text-sm text-gray-500">© 2024 Paisabuddy. Educational purposes only.</div>
+          <div className="text-sm text-gray-500">
+            © 2024 Paisabuddy. Educational purposes only.
+          </div>
         </div>
       </footer>
     </div>
-  )
+  );
 }
