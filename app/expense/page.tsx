@@ -46,6 +46,7 @@ import {
   ChartTooltipContent 
 } from "@/components/ui/chart"
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis, Bar, BarChart, LabelList, Pie, PieChart as RechartsPieChart, Cell } from "recharts"
+import pb from "@/lib/pb"
 
 interface Expense {
   id: string
@@ -127,11 +128,21 @@ export default function ExpensePage() {
   const wantsPercentage = (wantsSpent / budget.wants) * 100
   const savingsPercentage = (savingsSpent / budget.savings) * 100
 
-  const addExpense = (newExpense: Omit<Expense, 'id'>) => {
+  const addExpense  = async (newExpense: Omit<Expense, 'id'>) => {
     const expense: Expense = {
       ...newExpense,
       id: Date.now().toString()
     }
+      // Console log the new expense being added
+  console.log('Adding new expense:', expense)
+  console.log('Expense details:', {
+    amount: expense.amount,
+    category: expense.category,
+    description: expense.description,
+    type: expense.type,
+    date: expense.date
+  })
+//   const record = await pb.collection('expenses').create(expense);
     setExpenses([...expenses, expense])
     setTotalXP(prev => prev + 10) // Add XP for tracking expense
     setIsAddExpenseOpen(false)
