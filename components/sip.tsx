@@ -5,7 +5,7 @@ import { Button } from './ui/button'
 import { Badge } from './ui/badge'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
-import { Calendar, Pause, Plus, Search, TrendingUp, Target, Wallet } from 'lucide-react'
+import { Calendar, Pause, Search, Wallet } from 'lucide-react'
 import { Play } from 'lucide-react'
 
 const Sip = () => {
