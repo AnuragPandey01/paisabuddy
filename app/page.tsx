@@ -10,6 +10,7 @@ import {
   BarChart3,
   Users,
   Award,
+  Wallet,
 } from "lucide-react";
 
 export default function LandingPage() {
@@ -88,7 +89,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             {/* Virtual Trading Simulator */}
             <Card className="rounded-2xl shadow-paisabuddy hover:shadow-lg transition-all border-0 bg-white/80 backdrop-blur-sm">
               <CardContent className="p-8">
@@ -144,6 +145,35 @@ export default function LandingPage() {
                     className="mt-4 text-paisabuddy-mint hover:bg-green-50"
                   >
                     Start Learning →
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+
+            {/* Expense Tracking */}
+            <Card className="rounded-2xl shadow-paisabuddy hover:shadow-lg transition-all border-0 bg-white/80 backdrop-blur-sm">
+              <CardContent className="p-8">
+                <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center mb-6">
+                  <Wallet className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">
+                  Expense Tracking
+                </h3>
+                <p className="text-gray-600 mb-4">
+                  Track your spending, set budgets, and achieve your financial goals with our smart expense tracker.
+                </p>
+                <ul className="text-sm text-gray-500 space-y-2">
+                  <li>• 50/30/20 budget rule</li>
+                  <li>• Category tracking</li>
+                  <li>• Visual analytics</li>
+                  <li>• XP rewards</li>
+                </ul>
+                <Link href="/expense">
+                  <Button
+                    variant="ghost"
+                    className="mt-4 text-orange-600 hover:bg-orange-50"
+                  >
+                    Track Expenses →
                   </Button>
                 </Link>
               </CardContent>
@@ -257,6 +287,9 @@ export default function LandingPage() {
             </Link>
             <Link href="/simulator" className="hover:text-paisabuddy-primary">
               Simulator
+            </Link>
+            <Link href="/expense" className="hover:text-paisabuddy-primary">
+              Expenses
             </Link>
             <Link href="/fraud" className="hover:text-paisabuddy-primary">
               Fraud Protection
