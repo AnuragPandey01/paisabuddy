@@ -20,12 +20,37 @@ import {
   Play,
   Award,
 } from "lucide-react"
+import { 
+  ChartConfig, 
+  ChartContainer, 
+  ChartTooltip, 
+  ChartTooltipContent 
+} from "@/components/ui/chart"
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis } from "recharts"
 import PrivateRoute from "@/components/PrivateRoutes"
 
 export default function DashboardPage() {
   const [seedData, setSeedData] = useState<SeedData | null>(null)
   const [portfolioValue, setPortfolioValue] = useState(100000)
   const [portfolioChange, setPortfolioChange] = useState(2.5)
+
+  // Portfolio performance data for chart
+  const portfolioData = [
+    { day: "Mon", value: 95000 },
+    { day: "Tue", value: 87000 },
+    { day: "Wed", value: 102000 },
+    { day: "Thu", value: 94000 },
+    { day: "Fri", value: 108000 },
+    { day: "Sat", value: 101000 },
+    { day: "Sun", value: 105000 },
+  ]
+
+  const chartConfig = {
+    value: {
+      label: "Portfolio Value",
+      color: "var(--paisabuddy-primary)",
+    },
+  } satisfies ChartConfig
 
   useEffect(() => {
     getSeedData().then(setSeedData)
@@ -123,15 +148,50 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    {/* Simple Chart Placeholder */}
-                    <div className="h-32 lg:h-40 bg-gradient-to-r from-paisabuddy-lavender to-paisabuddy-primary/10 rounded-xl flex items-end justify-between p-4 lg:p-6">
-                      {[65, 45, 80, 55, 90, 70, 85].map((height, i) => (
-                        <div
-                          key={i}
-                          className="bg-paisabuddy-primary rounded-t-sm w-6 lg:w-8 opacity-80"
-                          style={{ height: `${height}%` }}
-                        />
-                      ))}
+                    {/* Portfolio Performance Chart */}
+                    <div className="bg-gradient-to-r from-paisabuddy-lavender/20 to-paisabuddy-primary/5 rounded-xl p-4">
+                      <ChartContainer config={chartConfig} className="h-40 w-full">
+                        <BarChart
+                          accessibilityLayer
+                          data={portfolioData}
+                          margin={{
+                            top: 30,
+                            left: 20,
+                            right: 20,
+                            bottom: 20,
+                          }}
+                        >
+                          <CartesianGrid vertical={false} strokeDasharray="3 3" opacity={0.2} />
+                          <XAxis
+                            dataKey="day"
+                            tickLine={false}
+                            tickMargin={12}
+                            axisLine={false}
+                            tick={{ fontSize: 11, fill: '#6B7280' }}
+                          />
+                          <ChartTooltip
+                            cursor={{ fill: 'rgba(139, 92, 246, 0.1)' }}
+                            content={<ChartTooltipContent 
+                              hideLabel 
+                              formatter={(value) => [`₹${Number(value).toLocaleString()}`, 'Portfolio Value']}
+                            />}
+                          />
+                          <Bar 
+                            dataKey="value" 
+                            fill="var(--color-value)" 
+                            radius={6}
+                            opacity={0.9}
+                          >
+                            <LabelList
+                              position="top"
+                              offset={10}
+                              className="fill-gray-600"
+                              fontSize={10}
+                              formatter={(value: number) => `₹${(value / 1000).toFixed(0)}k`}
+                            />
+                          </Bar>
+                        </BarChart>
+                      </ChartContainer>
                     </div>
                     <div className="text-center mt-2 text-sm text-gray-500">Last 7 days performance</div>
                   </CardContent>
@@ -143,7 +203,7 @@ export default function DashboardPage() {
                     <CardTitle className="text-lg lg:text-xl">Quick Actions</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                       <Link href="/simulator">
                         <Button
                           variant="outline"
@@ -160,6 +220,15 @@ export default function DashboardPage() {
                         >
                           <BookOpen className="w-5 h-5 lg:w-6 lg:h-6 text-paisabuddy-mint" />
                           <span className="text-sm lg:text-base">Learn</span>
+                        </Button>
+                      </Link>
+                      <Link href="/expense">
+                        <Button
+                          variant="outline"
+                          className="w-full h-20 flex-col gap-2 rounded-xl border-orange-200 hover:bg-orange-50 bg-transparent"
+                        >
+                          <Wallet className="w-5 h-5 text-orange-600" />
+                          <span className="text-sm">Track Expenses</span>
                         </Button>
                       </Link>
                       <Link href="/fraud">
