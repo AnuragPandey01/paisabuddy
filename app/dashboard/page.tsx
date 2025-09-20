@@ -20,6 +20,7 @@ import {
   Play,
   Award,
 } from "lucide-react"
+import PrivateRoute from "@/components/PrivateRoutes"
 
 export default function DashboardPage() {
   const [seedData, setSeedData] = useState<SeedData | null>(null)
@@ -42,240 +43,242 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50">
-      <SandboxHeader />
+    <PrivateRoute>
+      <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50">
+        <SandboxHeader />
 
-      <div className="pt-20 pb-8 px-4">
-        <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome back, {seedData.user.name}!</h1>
-            <p className="text-gray-600">Here's your financial learning progress</p>
-          </div>
-
-          {/* Main Grid */}
-          <div className="grid lg:grid-cols-3 gap-6">
-            {/* Left Column - Portfolio & Balance */}
-            <div className="lg:col-span-2 space-y-6">
-              {/* Sandbox Balance Card */}
-              <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-                <CardHeader className="pb-3">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <Wallet className="w-5 h-5 text-paisabuddy-primary" />
-                    Sandbox Balance
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-end gap-4 mb-4">
-                    <div className="text-3xl font-bold text-gray-900">
-                      ₹{seedData.user.sandboxBalance.toLocaleString("en-IN")}
-                    </div>
-                    <div
-                      className={`flex items-center gap-1 text-sm ${portfolioChange >= 0 ? "text-paisabuddy-mint" : "text-paisabuddy-rose"}`}
-                    >
-                      {portfolioChange >= 0 ? (
-                        <ArrowUpRight className="w-4 h-4" />
-                      ) : (
-                        <ArrowDownRight className="w-4 h-4" />
-                      )}
-                      {Math.abs(portfolioChange)}%
-                    </div>
-                  </div>
-                  <div className="flex gap-3">
-                    <Link href="/simulator">
-                      <Button className="gradient-paisabuddy text-white rounded-xl">Start Trading</Button>
-                    </Link>
-                    <Link href="/learn">
-                      <Button
-                        variant="outline"
-                        className="rounded-xl border-paisabuddy-primary text-paisabuddy-primary bg-transparent"
-                      >
-                        Learn More
-                      </Button>
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Portfolio Overview */}
-              <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-                <CardHeader className="pb-3">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <BarChart3 className="w-5 h-5 text-paisabuddy-primary" />
-                    Portfolio Overview
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-3 gap-4 mb-6">
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-gray-900">₹{portfolioValue.toLocaleString("en-IN")}</div>
-                      <div className="text-sm text-gray-500">Total Value</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-paisabuddy-mint">+₹2,500</div>
-                      <div className="text-sm text-gray-500">Today's P&L</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-paisabuddy-primary">5</div>
-                      <div className="text-sm text-gray-500">Holdings</div>
-                    </div>
-                  </div>
-
-                  {/* Simple Chart Placeholder */}
-                  <div className="h-32 bg-gradient-to-r from-paisabuddy-lavender to-paisabuddy-primary/10 rounded-xl flex items-end justify-between p-4">
-                    {[65, 45, 80, 55, 90, 70, 85].map((height, i) => (
-                      <div
-                        key={i}
-                        className="bg-paisabuddy-primary rounded-t-sm w-6 opacity-80"
-                        style={{ height: `${height}%` }}
-                      />
-                    ))}
-                  </div>
-                  <div className="text-center mt-2 text-sm text-gray-500">Last 7 days performance</div>
-                </CardContent>
-              </Card>
-
-              {/* Quick Actions */}
-              <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg">Quick Actions</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                    <Link href="/simulator">
-                      <Button
-                        variant="outline"
-                        className="w-full h-20 flex-col gap-2 rounded-xl border-paisabuddy-primary/20 hover:bg-paisabuddy-lavender bg-transparent"
-                      >
-                        <TrendingUp className="w-5 h-5 text-paisabuddy-primary" />
-                        <span className="text-sm">Trade Stocks</span>
-                      </Button>
-                    </Link>
-                    <Link href="/learn">
-                      <Button
-                        variant="outline"
-                        className="w-full h-20 flex-col gap-2 rounded-xl border-paisabuddy-mint/20 hover:bg-green-50 bg-transparent"
-                      >
-                        <BookOpen className="w-5 h-5 text-paisabuddy-mint" />
-                        <span className="text-sm">Learn</span>
-                      </Button>
-                    </Link>
-                    <Link href="/fraud">
-                      <Button
-                        variant="outline"
-                        className="w-full h-20 flex-col gap-2 rounded-xl border-paisabuddy-rose/20 hover:bg-red-50 bg-transparent"
-                      >
-                        <Shield className="w-5 h-5 text-paisabuddy-rose" />
-                        <span className="text-sm">Fraud Test</span>
-                      </Button>
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
+        <div className="pt-20 pb-8 px-4">
+          <div className="max-w-6xl mx-auto">
+            {/* Header */}
+            <div className="mb-8">
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome back, {seedData.user.name}!</h1>
+              <p className="text-gray-600">Here's your financial learning progress</p>
             </div>
 
-            {/* Right Column - Missions & Progress */}
-            <div className="space-y-6">
-              {/* Active Missions */}
-              <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-                <CardHeader className="pb-3">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <Target className="w-5 h-5 text-paisabuddy-primary" />
-                    Active Missions
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {seedData.missions.slice(0, 3).map((mission) => (
-                    <div key={mission.id} className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <h4 className="font-medium text-sm">{mission.title}</h4>
-                        <Badge variant="secondary" className="text-xs">
-                          {mission.rewardXP} XP
-                        </Badge>
+            {/* Main Grid */}
+            <div className="grid lg:grid-cols-3 gap-6">
+              {/* Left Column - Portfolio & Balance */}
+              <div className="lg:col-span-2 space-y-6">
+                {/* Sandbox Balance Card */}
+                <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <Wallet className="w-5 h-5 text-paisabuddy-primary" />
+                      Sandbox Balance
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-end gap-4 mb-4">
+                      <div className="text-3xl font-bold text-gray-900">
+                        ₹{seedData.user.sandboxBalance.toLocaleString("en-IN")}
                       </div>
-                      <p className="text-xs text-gray-600">{mission.description}</p>
-                      <Progress value={(mission.progress / mission.total) * 100} className="h-2" />
-                      <div className="text-xs text-gray-500">
-                        {mission.progress}/{mission.total} completed
+                      <div
+                        className={`flex items-center gap-1 text-sm ${portfolioChange >= 0 ? "text-paisabuddy-mint" : "text-paisabuddy-rose"}`}
+                      >
+                        {portfolioChange >= 0 ? (
+                          <ArrowUpRight className="w-4 h-4" />
+                        ) : (
+                          <ArrowDownRight className="w-4 h-4" />
+                        )}
+                        {Math.abs(portfolioChange)}%
                       </div>
                     </div>
-                  ))}
-                </CardContent>
-              </Card>
+                    <div className="flex gap-3">
+                      <Link href="/simulator">
+                        <Button className="gradient-paisabuddy text-white rounded-xl">Start Trading</Button>
+                      </Link>
+                      <Link href="/learn">
+                        <Button
+                          variant="outline"
+                          className="rounded-xl border-paisabuddy-primary text-paisabuddy-primary bg-transparent"
+                        >
+                          Learn More
+                        </Button>
+                      </Link>
+                    </div>
+                  </CardContent>
+                </Card>
 
-              {/* Learning Progress */}
-              <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-                <CardHeader className="pb-3">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <Award className="w-5 h-5 text-paisabuddy-mint" />
-                    Learning Progress
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-paisabuddy-mint mb-1">Level 3</div>
-                    <div className="text-sm text-gray-600 mb-3">Financial Explorer</div>
-                    <Progress value={65} className="h-2 mb-2" />
-                    <div className="text-xs text-gray-500">650/1000 XP to next level</div>
-                  </div>
+                {/* Portfolio Overview */}
+                <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <BarChart3 className="w-5 h-5 text-paisabuddy-primary" />
+                      Portfolio Overview
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-3 gap-4 mb-6">
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-gray-900">₹{portfolioValue.toLocaleString("en-IN")}</div>
+                        <div className="text-sm text-gray-500">Total Value</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-paisabuddy-mint">+₹2,500</div>
+                        <div className="text-sm text-gray-500">Today's P&L</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-2xl font-bold text-paisabuddy-primary">5</div>
+                        <div className="text-sm text-gray-500">Holdings</div>
+                      </div>
+                    </div>
 
-                  <div className="space-y-3">
-                    <h4 className="font-medium text-sm">Recent Lessons</h4>
-                    {seedData.lessons.slice(0, 2).map((lesson) => (
-                      <div
-                        key={lesson.id}
-                        className="flex items-center justify-between p-3 bg-paisabuddy-lavender/30 rounded-xl"
-                      >
-                        <div>
-                          <div className="font-medium text-sm">{lesson.title}</div>
-                          <div className="text-xs text-gray-600">{lesson.duration}</div>
+                    {/* Simple Chart Placeholder */}
+                    <div className="h-32 bg-gradient-to-r from-paisabuddy-lavender to-paisabuddy-primary/10 rounded-xl flex items-end justify-between p-4">
+                      {[65, 45, 80, 55, 90, 70, 85].map((height, i) => (
+                        <div
+                          key={i}
+                          className="bg-paisabuddy-primary rounded-t-sm w-6 opacity-80"
+                          style={{ height: `${height}%` }}
+                        />
+                      ))}
+                    </div>
+                    <div className="text-center mt-2 text-sm text-gray-500">Last 7 days performance</div>
+                  </CardContent>
+                </Card>
+
+                {/* Quick Actions */}
+                <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg">Quick Actions</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                      <Link href="/simulator">
+                        <Button
+                          variant="outline"
+                          className="w-full h-20 flex-col gap-2 rounded-xl border-paisabuddy-primary/20 hover:bg-paisabuddy-lavender bg-transparent"
+                        >
+                          <TrendingUp className="w-5 h-5 text-paisabuddy-primary" />
+                          <span className="text-sm">Trade Stocks</span>
+                        </Button>
+                      </Link>
+                      <Link href="/learn">
+                        <Button
+                          variant="outline"
+                          className="w-full h-20 flex-col gap-2 rounded-xl border-paisabuddy-mint/20 hover:bg-green-50 bg-transparent"
+                        >
+                          <BookOpen className="w-5 h-5 text-paisabuddy-mint" />
+                          <span className="text-sm">Learn</span>
+                        </Button>
+                      </Link>
+                      <Link href="/fraud">
+                        <Button
+                          variant="outline"
+                          className="w-full h-20 flex-col gap-2 rounded-xl border-paisabuddy-rose/20 hover:bg-red-50 bg-transparent"
+                        >
+                          <Shield className="w-5 h-5 text-paisabuddy-rose" />
+                          <span className="text-sm">Fraud Test</span>
+                        </Button>
+                      </Link>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Right Column - Missions & Progress */}
+              <div className="space-y-6">
+                {/* Active Missions */}
+                <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <Target className="w-5 h-5 text-paisabuddy-primary" />
+                      Active Missions
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {seedData.missions.slice(0, 3).map((mission) => (
+                      <div key={mission.id} className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <h4 className="font-medium text-sm">{mission.title}</h4>
+                          <Badge variant="secondary" className="text-xs">
+                            {mission.rewardXP} XP
+                          </Badge>
                         </div>
-                        <Link href={`/learn/${lesson.id}`}>
-                          <Button size="sm" variant="ghost" className="text-paisabuddy-primary">
-                            <Play className="w-4 h-4" />
-                          </Button>
-                        </Link>
+                        <p className="text-xs text-gray-600">{mission.description}</p>
+                        <Progress value={(mission.progress / mission.total) * 100} className="h-2" />
+                        <div className="text-xs text-gray-500">
+                          {mission.progress}/{mission.total} completed
+                        </div>
                       </div>
                     ))}
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
 
-              {/* Market Highlights */}
-              <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg">Market Highlights</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {seedData.simStocks.slice(0, 3).map((stock) => (
-                    <div key={stock.symbol} className="flex items-center justify-between">
-                      <div>
-                        <div className="font-medium text-sm">{stock.symbol}</div>
-                        <div className="text-xs text-gray-600">{stock.name}</div>
-                      </div>
-                      <div className="text-right">
-                        <div className="font-medium text-sm">₹{stock.price}</div>
+                {/* Learning Progress */}
+                <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="flex items-center gap-2 text-lg">
+                      <Award className="w-5 h-5 text-paisabuddy-mint" />
+                      Learning Progress
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-paisabuddy-mint mb-1">Level 3</div>
+                      <div className="text-sm text-gray-600 mb-3">Financial Explorer</div>
+                      <Progress value={65} className="h-2 mb-2" />
+                      <div className="text-xs text-gray-500">650/1000 XP to next level</div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <h4 className="font-medium text-sm">Recent Lessons</h4>
+                      {seedData.lessons.slice(0, 2).map((lesson) => (
                         <div
-                          className={`text-xs flex items-center gap-1 ${
-                            (stock.change || 0) >= 0 ? "text-paisabuddy-mint" : "text-paisabuddy-rose"
-                          }`}
+                          key={lesson.id}
+                          className="flex items-center justify-between p-3 bg-paisabuddy-lavender/30 rounded-xl"
                         >
-                          {(stock.change || 0) >= 0 ? (
-                            <ArrowUpRight className="w-3 h-3" />
-                          ) : (
-                            <ArrowDownRight className="w-3 h-3" />
-                          )}
-                          {Math.abs(stock.change || 0)}%
+                          <div>
+                            <div className="font-medium text-sm">{lesson.title}</div>
+                            <div className="text-xs text-gray-600">{lesson.duration}</div>
+                          </div>
+                          <Link href={`/learn/${lesson.id}`}>
+                            <Button size="sm" variant="ghost" className="text-paisabuddy-primary">
+                              <Play className="w-4 h-4" />
+                            </Button>
+                          </Link>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Market Highlights */}
+                <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-lg">Market Highlights</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {seedData.simStocks.slice(0, 3).map((stock) => (
+                      <div key={stock.symbol} className="flex items-center justify-between">
+                        <div>
+                          <div className="font-medium text-sm">{stock.symbol}</div>
+                          <div className="text-xs text-gray-600">{stock.name}</div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-medium text-sm">₹{stock.price}</div>
+                          <div
+                            className={`text-xs flex items-center gap-1 ${
+                              (stock.change || 0) >= 0 ? "text-paisabuddy-mint" : "text-paisabuddy-rose"
+                            }`}
+                          >
+                            {(stock.change || 0) >= 0 ? (
+                              <ArrowUpRight className="w-3 h-3" />
+                            ) : (
+                              <ArrowDownRight className="w-3 h-3" />
+                            )}
+                            {Math.abs(stock.change || 0)}%
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
+                    ))}
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </PrivateRoute>
   )
 }

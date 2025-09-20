@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { SandboxHeader } from "@/components/sandbox-header"
 import { getSeedData, type SeedData } from "@/lib/data"
+import PrivateRoute from "@/components/PrivateRoutes"
 import Link from "next/link"
 import { BookOpen, Clock, Award, Play, Home, Star } from "lucide-react"
 
@@ -50,8 +51,9 @@ export default function LearnPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50">
-      <SandboxHeader />
+    <PrivateRoute>
+      <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50">
+        <SandboxHeader />
 
       <div className="pt-20 pb-8 px-4">
         <div className="max-w-6xl mx-auto">
@@ -215,6 +217,7 @@ export default function LearnPage() {
           </div>
         </div>
       </div>
-    </div>
+      </div>
+    </PrivateRoute>
   )
 }

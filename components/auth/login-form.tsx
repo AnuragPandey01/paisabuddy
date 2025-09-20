@@ -23,8 +23,7 @@ export function LoginForm({
 
     const handleForm = async () => {
         try {
-            const authData = await pb.collection('users').authWithOAuth2({ provider: 'google' });
-            localStorage.setItem('access_token', JSON.stringify(authData.meta.accessToken));
+            await pb.collection('users').authWithOAuth2({ provider: 'google' });
             router.push('/dashboard');
         } catch (error) {
             console.error("Error authenticating with Google:", error);
