@@ -8,7 +8,7 @@ import { Progress } from "@/components/ui/progress"
 import { SandboxHeader } from "@/components/sandbox-header"
 import { getSeedData, type SeedData, type FraudScenario } from "@/lib/data"
 import Link from "next/link"
-import { Shield, AlertTriangle, CheckCircle, XCircle, Home, Trophy, Target } from "lucide-react"
+import { Shield, AlertTriangle, CheckCircle, XCircle, Home, Trophy, Target, GamepadIcon, Award, User, BarChart3, Search, Mail, MessageSquare, FileBarChart } from "lucide-react"
 
 export default function FraudPage() {
   const [seedData, setSeedData] = useState<SeedData | null>(null)
@@ -378,6 +378,78 @@ export default function FraudPage() {
                   )
                 })}
               </div>
+
+              {/* Interactive Games Section */}
+              <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm mt-6">
+                <CardHeader>
+                  <div className="w-16 h-16 bg-paisabuddy-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                    <GamepadIcon className="w-8 h-8 text-white" />
+                  </div>
+                  <CardTitle className="text-xl text-center">Interactive Fraud Training Games</CardTitle>
+                  <p className="text-gray-600 text-center">Learn through engaging simulations and challenges</p>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <Link href="/fraud/email-detective">
+                      <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 hover:bg-purple-100 transition-all cursor-pointer">
+                        <div className="w-8 h-8 text-purple-600 mb-2">
+                          <Search className="w-8 h-8" />
+                        </div>
+                        <h4 className="font-medium mb-1 text-gray-900">Email Detective</h4>
+                        <p className="text-sm text-gray-600">Investigate suspicious emails</p>
+                      </div>
+                    </Link>
+                    <Link href="/fraud/phishing-challenge">
+                      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 hover:bg-blue-100 transition-all cursor-pointer">
+                        <div className="w-8 h-8 text-blue-600 mb-2">
+                          <Mail className="w-8 h-8" />
+                        </div>
+                        <h4 className="font-medium mb-1 text-gray-900">Phishing Challenge</h4>
+                        <p className="text-sm text-gray-600">Sort emails in real-time</p>
+                      </div>
+                    </Link>
+                    <Link href="/fraud/chatbot-simulator">
+                      <div className="bg-green-50 border border-green-200 rounded-xl p-4 hover:bg-green-100 transition-all cursor-pointer">
+                        <div className="w-8 h-8 text-green-600 mb-2">
+                          <MessageSquare className="w-8 h-8" />
+                        </div>
+                        <h4 className="font-medium mb-1 text-gray-900">Chatbot Simulator</h4>
+                        <p className="text-sm text-gray-600">Chat with scammers safely</p>
+                      </div>
+                    </Link>
+                    <Link href="/fraud/risk-assessment">
+                      <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 hover:bg-orange-100 transition-all cursor-pointer">
+                        <div className="w-8 h-8 text-orange-600 mb-2">
+                          <FileBarChart className="w-8 h-8" />
+                        </div>
+                        <h4 className="font-medium mb-1 text-gray-900">Risk Assessment</h4>
+                        <p className="text-sm text-gray-600">Check your security level</p>
+                      </div>
+                    </Link>
+                  </div>
+                  <div className="mt-6 pt-4 border-t border-gray-200">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <Link href="/fraud/achievements">
+                          <Button variant="outline" className="border-paisabuddy-primary text-paisabuddy-primary hover:bg-paisabuddy-primary hover:text-white">
+                            <Award className="w-4 h-4 mr-2" />
+                            View Achievements
+                          </Button>
+                        </Link>
+                        <Link href="/fraud/gamification">
+                          <Button variant="outline" className="border-paisabuddy-primary text-paisabuddy-primary hover:bg-paisabuddy-primary hover:text-white">
+                            <Trophy className="w-4 h-4 mr-2" />
+                            Progress & Stats
+                          </Button>
+                        </Link>
+                      </div>
+                      <Badge className="bg-paisabuddy-mint text-white">
+                        All games include XP rewards!
+                      </Badge>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
 
               {/* Educational Content */}
               <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm mt-6">
