@@ -1,432 +1,501 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useState } from "react"
+import { AppHeader } from "@/components/app-header"
+import { TabNavigation } from "@/components/tab-navigation"
+import { PortfolioOverview } from "@/components/portfolio-overview"
+// import { DailyChallenge } from "@/components/daily-challenge"
+// import { LearningTools } from "@/components/learning-tools"
+import { StocksSimulator } from "@/components/stocks-simulator"
+import { StockModal } from "@/components/stock-modal"
+import { QuickActions } from "@/components/quick-actions"
+// import { BottomNavigation } from "@/components/bottom-navigation"
+import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { SandboxHeader } from "@/components/sandbox-header"
-import { getSeedData, type SeedData, type Stock } from "@/lib/data"
-import Link from "next/link"
 import {
-  ArrowUpRight,
-  ArrowDownRight,
-  Wallet,
-  BarChart3,
-  ShoppingCart,
-  DollarSign,
-  Home,
-  RefreshCw,
+  TrendingUp,
+  Filter,
+  Search,
+  Calendar,
+  Plus,
+  Pause,
+  Play,
+  BookOpen,
+  Trophy,
+  Target,
+  Clock,
+  Star,
 } from "lucide-react"
 
-interface Holding {
+interface Stock {
   symbol: string
   name: string
-  quantity: number
-  avgPrice: number
-  currentPrice: number
+  price: number
+  change: number
+  category: string
+  rating: number
 }
 
-export default function SimulatorPage() {
-  const [seedData, setSeedData] = useState<SeedData | null>(null)
-  const [balance, setBalance] = useState(100000)
-  const [holdings, setHoldings] = useState<Holding[]>([])
+export default function PaisabuddyApp() {
+  const [activeTab, setActiveTab] = useState("explore")
+  const [portfolioValue] = useState(485750)
+  const [dayChange] = useState(2.34)
+  const [totalReturns] = useState(8.67)
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null)
-  const [tradeType, setTradeType] = useState<"buy" | "sell">("buy")
-  const [quantity, setQuantity] = useState("")
-  const [isTradeDialogOpen, setIsTradeDialogOpen] = useState(false)
+  const [isStockModalOpen, setIsStockModalOpen] = useState(false)
 
-  useEffect(() => {
-    getSeedData().then(setSeedData)
-    // Load saved data from localStorage
-    const savedBalance = localStorage.getItem("paisabuddy-balance")
-    const savedHoldings = localStorage.getItem("paisabuddy-holdings")
-    if (savedBalance) setBalance(Number.parseFloat(savedBalance))
-    if (savedHoldings) setHoldings(JSON.parse(savedHoldings))
-  }, [])
-
-  const saveToLocalStorage = (newBalance: number, newHoldings: Holding[]) => {
-    localStorage.setItem("paisabuddy-balance", newBalance.toString())
-    localStorage.setItem("paisabuddy-holdings", JSON.stringify(newHoldings))
-  }
-
-  const executeTrade = () => {
-    if (!selectedStock || !quantity || Number.parseFloat(quantity) <= 0) return
-
-    const qty = Number.parseFloat(quantity)
-    const totalValue = selectedStock.price * qty
-
-    if (tradeType === "buy") {
-      if (totalValue > balance) {
-        alert("Insufficient balance!")
-        return
-      }
-
-      const newBalance = balance - totalValue
-      const existingHolding = holdings.find((h) => h.symbol === selectedStock.symbol)
-
-      let newHoldings: Holding[]
-      if (existingHolding) {
-        const totalQty = existingHolding.quantity + qty
-        const newAvgPrice = (existingHolding.avgPrice * existingHolding.quantity + selectedStock.price * qty) / totalQty
-        newHoldings = holdings.map((h) =>
-          h.symbol === selectedStock.symbol
-            ? { ...h, quantity: totalQty, avgPrice: newAvgPrice, currentPrice: selectedStock.price }
-            : h,
-        )
-      } else {
-        newHoldings = [
-          ...holdings,
-          {
-            symbol: selectedStock.symbol,
-            name: selectedStock.name,
-            quantity: qty,
-            avgPrice: selectedStock.price,
-            currentPrice: selectedStock.price,
-          },
-        ]
-      }
-
-      setBalance(newBalance)
-      setHoldings(newHoldings)
-      saveToLocalStorage(newBalance, newHoldings)
-    } else {
-      // Sell
-      const existingHolding = holdings.find((h) => h.symbol === selectedStock.symbol)
-      if (!existingHolding || existingHolding.quantity < qty) {
-        alert("Insufficient shares to sell!")
-        return
-      }
-
-      const newBalance = balance + totalValue
-      const newHoldings = holdings
-        .map((h) =>
-          h.symbol === selectedStock.symbol
-            ? { ...h, quantity: h.quantity - qty, currentPrice: selectedStock.price }
-            : h,
-        )
-        .filter((h) => h.quantity > 0)
-
-      setBalance(newBalance)
-      setHoldings(newHoldings)
-      saveToLocalStorage(newBalance, newHoldings)
+  const handleStockClick = (stockData: any) => {
+    const stock: Stock = {
+      symbol: stockData.symbol,
+      name: stockData.name,
+      price: parseFloat(stockData.price.replace('₹', '').replace(',', '')),
+      change: parseFloat(stockData.change.replace('%', '').replace('+', '')),
+      category: "Large Cap", // Default category
+      rating: 4, // Default rating
     }
-
-    setQuantity("")
-    setIsTradeDialogOpen(false)
-  }
-
-  const openTradeDialog = (stock: Stock, type: "buy" | "sell") => {
     setSelectedStock(stock)
-    setTradeType(type)
-    setIsTradeDialogOpen(true)
+    setIsStockModalOpen(true)
   }
 
-  const loadStarterPortfolio = (portfolioId: string) => {
-    if (!seedData) return
-
-    const portfolio = seedData.starterPortfolios.find((p) => p.id === portfolioId)
-    if (!portfolio) return
-
-    // Simple implementation: buy equal amounts of first 3 stocks
-    const stocksToAllocate = Math.floor(balance * (portfolio.allocation.stocks || 0)) / 100
-    const perStock = stocksToAllocate / 3
-
-    const newHoldings: Holding[] = []
-    let newBalance = balance
-
-    seedData.simStocks.slice(0, 3).forEach((stock) => {
-      const qty = Math.floor(perStock / stock.price)
-      if (qty > 0) {
-        newHoldings.push({
-          symbol: stock.symbol,
-          name: stock.name,
-          quantity: qty,
-          avgPrice: stock.price,
-          currentPrice: stock.price,
-        })
-        newBalance -= qty * stock.price
-      }
-    })
-
-    setHoldings(newHoldings)
-    setBalance(newBalance)
-    saveToLocalStorage(newBalance, newHoldings)
+  const handleCloseStockModal = () => {
+    setIsStockModalOpen(false)
+    setSelectedStock(null)
   }
 
-  const getTotalPortfolioValue = () => {
-    return balance + holdings.reduce((total, holding) => total + holding.quantity * holding.currentPrice, 0)
-  }
+  const trendingStocks = [
+    { symbol: "RELIANCE", name: "Reliance Industries", price: "₹2,847", change: "+2.4%", trend: "up" },
+    { symbol: "TCS", name: "Tata Consultancy Services", price: "₹4,123", change: "+1.8%", trend: "up" },
+    { symbol: "HDFCBANK", name: "HDFC Bank", price: "₹1,654", change: "-0.5%", trend: "down" },
+    { symbol: "INFY", name: "Infosys", price: "₹1,789", change: "+3.2%", trend: "up" },
+    { symbol: "ICICIBANK", name: "ICICI Bank", price: "₹1,234", change: "+1.1%", trend: "up" },
+  ]
 
-  const getTotalPnL = () => {
-    return holdings.reduce((total, holding) => total + holding.quantity * (holding.currentPrice - holding.avgPrice), 0)
-  }
+  const categories = [
+    { name: "Large Cap", count: "150+ stocks", color: "bg-emerald-500" },
+    { name: "Mid Cap", count: "200+ stocks", color: "bg-blue-500" },
+    { name: "Small Cap", count: "300+ stocks", color: "bg-purple-500" },
+    { name: "Sectoral", count: "50+ sectors", color: "bg-orange-500" },
+  ]
 
-  if (!seedData) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-8 h-8 border-4 border-paisabuddy-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-paisabuddy-muted">Loading simulator...</p>
-        </div>
-      </div>
-    )
+  const activeSIPs = [
+    {
+      name: "Reliance Growth SIP",
+      amount: "₹5,000",
+      frequency: "Monthly",
+      nextDate: "25 Sep",
+      returns: "+12.4%",
+      status: "active",
+    },
+    {
+      name: "Tech Sector SIP",
+      amount: "₹3,000",
+      frequency: "Monthly",
+      nextDate: "28 Sep",
+      returns: "+8.7%",
+      status: "active",
+    },
+    {
+      name: "Banking Index SIP",
+      amount: "₹2,500",
+      frequency: "Weekly",
+      nextDate: "22 Sep",
+      returns: "+15.2%",
+      status: "paused",
+    },
+  ]
+
+  const sipSuggestions = [
+    { name: "Diversified Equity", risk: "Moderate", minAmount: "₹500", expectedReturn: "12-15%" },
+    { name: "Large Cap Stable", risk: "Low", minAmount: "₹1,000", expectedReturn: "10-12%" },
+    { name: "Small Cap Growth", risk: "High", minAmount: "₹2,000", expectedReturn: "15-20%" },
+  ]
+
+  const learningPaths = [
+    {
+      title: "Stock Market Basics",
+      progress: 75,
+      lessons: 8,
+      duration: "2 hours",
+      level: "Beginner",
+      xp: 150,
+    },
+    {
+      title: "Technical Analysis",
+      progress: 30,
+      lessons: 12,
+      duration: "4 hours",
+      level: "Intermediate",
+      xp: 300,
+    },
+    {
+      title: "Portfolio Management",
+      progress: 0,
+      lessons: 10,
+      duration: "3 hours",
+      level: "Advanced",
+      xp: 250,
+    },
+  ]
+
+  const achievements = [
+    { name: "First Trade", icon: "🎯", unlocked: true },
+    { name: "Week Streak", icon: "🔥", unlocked: true },
+    { name: "Quiz Master", icon: "🧠", unlocked: false },
+    { name: "Portfolio Pro", icon: "💼", unlocked: false },
+  ]
+
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case "explore":
+        return (
+          <div className="space-y-6 lg:space-y-8">
+            {/* Search and Filter */}
+            <div className="flex gap-3 lg:gap-4 max-w-2xl lg:max-w-4xl">
+              <div className="flex-1 relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                <input
+                  type="text"
+                  placeholder="Search stocks, sectors..."
+                  className="w-full pl-10 pr-4 py-3 lg:py-4 bg-card border border-border rounded-xl text-sm lg:text-base focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+              <button className="p-3 lg:p-4 bg-card border border-border rounded-xl hover:bg-muted transition-colors">
+                <Filter className="w-4 h-4 text-muted-foreground" />
+              </button>
+            </div>
+
+            {/* Desktop Layout */}
+            <div className="hidden lg:grid lg:grid-cols-3 gap-8">
+              {/* Left Column - Categories */}
+              <div className="space-y-6">
+                <h2 className="text-xl font-semibold text-foreground">Market Categories</h2>
+                <div className="space-y-4">
+                  {categories.map((category) => (
+                    <Card key={category.name} className="p-6 bg-gradient-to-br from-card to-card/50 border-border/50 hover:shadow-lg transition-all cursor-pointer">
+                      <div className={`w-12 h-12 ${category.color} rounded-lg mb-4 flex items-center justify-center`}>
+                        <TrendingUp className="w-6 h-6 text-white" />
+                      </div>
+                      <h3 className="font-semibold text-foreground text-lg">{category.name}</h3>
+                      <p className="text-muted-foreground">{category.count}</p>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right Column - Trending Stocks */}
+              <div className="col-span-2 space-y-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xl font-semibold text-foreground">Trending Today</h2>
+                  <Badge variant="secondary" className="bg-primary/10 text-primary px-3 py-1">
+                    <TrendingUp className="w-4 h-4 mr-2" />
+                    Hot Picks
+                  </Badge>
+                </div>
+                <div className="grid gap-4">
+                  {trendingStocks.map((stock) => (
+                    <Card 
+                      key={stock.symbol} 
+                      className="p-6 bg-gradient-to-r from-card to-card/80 border-border/50 hover:shadow-lg transition-all cursor-pointer"
+                      onClick={() => handleStockClick(stock)}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                          <div className="w-14 h-14 bg-gradient-to-br from-primary to-primary/80 rounded-xl flex items-center justify-center">
+                            <span className="text-sm font-bold text-white">{stock.symbol.slice(0, 3)}</span>
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-foreground text-lg">{stock.symbol}</h3>
+                            <p className="text-muted-foreground">{stock.name}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-bold text-foreground text-xl">{stock.price}</p>
+                          <p className={`text-sm flex items-center gap-1 justify-end ${stock.trend === "up" ? "text-emerald-500" : "text-red-500"}`}>
+                            {stock.trend === "up" ? <TrendingUp className="w-4 h-4" /> : <TrendingUp className="w-4 h-4 rotate-180" />}
+                            {stock.change}
+                          </p>
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Mobile Layout */}
+            <div className="lg:hidden space-y-6">
+              {/* Market Categories */}
+              <div>
+                <h2 className="text-lg font-semibold mb-4 text-foreground">Market Categories</h2>
+                <div className="grid grid-cols-2 gap-3">
+                  {categories.map((category) => (
+                    <Card key={category.name} className="p-4 bg-gradient-to-br from-card to-card/50 border-border/50">
+                      <div className={`w-10 h-10 ${category.color} rounded-lg mb-3 flex items-center justify-center`}>
+                        <TrendingUp className="w-5 h-5 text-white" />
+                      </div>
+                      <h3 className="font-medium text-foreground">{category.name}</h3>
+                      <p className="text-sm text-muted-foreground">{category.count}</p>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              {/* Trending Stocks */}
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-semibold text-foreground">Trending Today</h2>
+                  <Badge variant="secondary" className="bg-primary/10 text-primary">
+                    <TrendingUp className="w-3 h-3 mr-1" />
+                    Hot
+                  </Badge>
+                </div>
+                <div className="space-y-3">
+                  {trendingStocks.map((stock) => (
+                    <Card 
+                      key={stock.symbol} 
+                      className="p-4 bg-gradient-to-r from-card to-card/80 border-border/50 cursor-pointer hover:shadow-md transition-all"
+                      onClick={() => handleStockClick(stock)}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary/80 rounded-lg flex items-center justify-center">
+                            <span className="text-xs font-bold text-white">{stock.symbol.slice(0, 2)}</span>
+                          </div>
+                          <div>
+                            <h3 className="font-medium text-foreground">{stock.symbol}</h3>
+                            <p className="text-sm text-muted-foreground">{stock.name}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-semibold text-foreground">{stock.price}</p>
+                          <p className={`text-sm ${stock.trend === "up" ? "text-emerald-500" : "text-red-500"}`}>
+                            {stock.change}
+                          </p>
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )
+
+      case "sips":
+        return (
+          <div className="space-y-6 lg:space-y-8">
+            {/* SIP Overview */}
+            <Card className="p-6 lg:p-8 bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
+              <div className="text-center">
+                <h2 className="text-2xl lg:text-3xl font-bold text-foreground mb-2">₹10,500</h2>
+                <p className="text-muted-foreground mb-4 lg:mb-6">Monthly SIP Investment</p>
+                <div className="flex justify-center gap-6 lg:gap-12">
+                  <div className="text-center">
+                    <p className="text-lg lg:text-2xl font-semibold text-emerald-500">+11.8%</p>
+                    <p className="text-xs lg:text-sm text-muted-foreground">Avg Returns</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-lg lg:text-2xl font-semibold text-foreground">3</p>
+                    <p className="text-xs lg:text-sm text-muted-foreground">Active SIPs</p>
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            {/* Desktop Layout */}
+            <div className="hidden lg:grid lg:grid-cols-2 gap-8">
+              {/* Active SIPs */}
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xl font-semibold text-foreground">Your SIPs</h2>
+                  <button className="p-3 bg-primary rounded-lg hover:bg-primary/90 transition-colors">
+                    <Plus className="w-5 h-5 text-white" />
+                  </button>
+                </div>
+                <div className="space-y-4">
+                  {activeSIPs.map((sip, index) => (
+                    <Card key={index} className="p-6 bg-gradient-to-r from-card to-card/80 border-border/50 hover:shadow-lg transition-all">
+                      <div className="flex items-center justify-between mb-4">
+                        <div>
+                          <h3 className="font-semibold text-foreground text-lg">{sip.name}</h3>
+                          <p className="text-muted-foreground">
+                            {sip.amount} • {sip.frequency}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Badge variant={sip.status === "active" ? "default" : "secondary"}>
+                            {sip.status === "active" ? "Active" : "Paused"}
+                          </Badge>
+                          <button className="p-2 hover:bg-muted rounded-lg transition-colors">
+                            {sip.status === "active" ? (
+                              <Pause className="w-5 h-5 text-muted-foreground" />
+                            ) : (
+                              <Play className="w-5 h-5 text-emerald-500" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-muted-foreground">
+                          <Calendar className="w-5 h-5" />
+                          Next: {sip.nextDate}
+                        </div>
+                        <p className="text-lg font-semibold text-emerald-500">{sip.returns}</p>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              {/* SIP Suggestions */}
+              <div className="space-y-6">
+                <h2 className="text-xl font-semibold text-foreground">Recommended SIPs</h2>
+                <div className="space-y-4">
+                  {sipSuggestions.map((suggestion, index) => (
+                    <Card key={index} className="p-6 bg-gradient-to-r from-card to-card/50 border-border/50 hover:shadow-lg transition-all cursor-pointer">
+                      <div className="flex items-center justify-between mb-4">
+                        <div>
+                          <h3 className="font-semibold text-foreground text-lg">{suggestion.name}</h3>
+                          <div className="flex items-center gap-4 mt-2">
+                            <Badge variant="outline">
+                              {suggestion.risk} Risk
+                            </Badge>
+                            <span className="text-sm text-muted-foreground">Min: {suggestion.minAmount}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="text-right">
+                          <p className="text-lg font-semibold text-emerald-500">{suggestion.expectedReturn}</p>
+                          <p className="text-sm text-muted-foreground">Expected Returns</p>
+                        </div>
+                        <button className="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                          Start SIP
+                        </button>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Mobile Layout */}
+            <div className="lg:hidden space-y-6">
+              {/* Active SIPs */}
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-lg font-semibold text-foreground">Your SIPs</h2>
+                  <button className="p-2 bg-primary rounded-lg">
+                    <Plus className="w-4 h-4 text-white" />
+                  </button>
+                </div>
+                <div className="space-y-3">
+                  {activeSIPs.map((sip, index) => (
+                    <Card key={index} className="p-4 bg-gradient-to-r from-card to-card/80 border-border/50">
+                      <div className="flex items-center justify-between mb-3">
+                        <div>
+                          <h3 className="font-medium text-foreground">{sip.name}</h3>
+                          <p className="text-sm text-muted-foreground">
+                            {sip.amount} • {sip.frequency}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant={sip.status === "active" ? "default" : "secondary"} className="text-xs">
+                            {sip.status === "active" ? "Active" : "Paused"}
+                          </Badge>
+                          <button className="p-1">
+                            {sip.status === "active" ? (
+                              <Pause className="w-4 h-4 text-muted-foreground" />
+                            ) : (
+                              <Play className="w-4 h-4 text-emerald-500" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Calendar className="w-4 h-4" />
+                          Next: {sip.nextDate}
+                        </div>
+                        <p className="text-sm font-medium text-emerald-500">{sip.returns}</p>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              {/* SIP Suggestions */}
+              <div>
+                <h2 className="text-lg font-semibold mb-4 text-foreground">Recommended SIPs</h2>
+                <div className="space-y-3">
+                  {sipSuggestions.map((suggestion, index) => (
+                    <Card key={index} className="p-4 bg-gradient-to-r from-card to-card/50 border-border/50">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h3 className="font-medium text-foreground">{suggestion.name}</h3>
+                          <div className="flex items-center gap-4 mt-1">
+                            <Badge variant="outline" className="text-xs">
+                              {suggestion.risk} Risk
+                            </Badge>
+                            <span className="text-sm text-muted-foreground">Min: {suggestion.minAmount}</span>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-medium text-emerald-500">{suggestion.expectedReturn}</p>
+                          <p className="text-xs text-muted-foreground">Expected</p>
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )
+
+      default:
+        return (
+          <div className="space-y-6 lg:space-y-8">
+            {/* Desktop Portfolio Layout */}
+            <div className="hidden lg:grid lg:grid-cols-2 gap-8">
+              {/* Left Column - Portfolio Overview */}
+              <div className="lg:col-span-2 space-y-6">
+                <PortfolioOverview portfolioValue={portfolioValue} dayChange={dayChange} totalReturns={totalReturns} />
+                <StocksSimulator />
+              </div>
+              
+              {/* Right Column - Quick Actions */}
+              <div>
+                {/* <QuickActions /> */}
+              </div>
+            </div>
+
+            {/* Mobile Portfolio Layout */}
+            <div className="lg:hidden space-y-6">
+              <PortfolioOverview portfolioValue={portfolioValue} dayChange={dayChange} totalReturns={totalReturns} />
+              <StocksSimulator />
+              {/* <QuickActions /> */}
+            </div>
+          </div>
+        )
+    }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50">
-      <SandboxHeader />
+    <div className="min-h-screen bg-background">
+      {/* <AppHeader /> */}
+      <TabNavigation activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <div className="pt-20 pb-8 px-4">
-        <div className="max-w-6xl mx-auto">
-          {/* Header */}
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">Stock Simulator</h1>
-              <p className="text-gray-600">Practice trading with virtual money</p>
-            </div>
-            <Link href="/dashboard">
-              <Button variant="outline" className="rounded-xl bg-transparent">
-                <Home className="w-4 h-4 mr-2" />
-                Dashboard
-              </Button>
-            </Link>
-          </div>
+      <main className="p-4 lg:p-6 xl:p-8 max-w-7xl mx-auto">
+        {renderTabContent()}
+      </main>
 
-          {/* Portfolio Summary */}
-          <div className="grid md:grid-cols-4 gap-4 mb-8">
-            <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-2 mb-2">
-                  <Wallet className="w-5 h-5 text-paisabuddy-primary" />
-                  <span className="text-sm text-gray-600">Cash Balance</span>
-                </div>
-                <div className="text-2xl font-bold text-gray-900">₹{balance.toLocaleString("en-IN")}</div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-2 mb-2">
-                  <BarChart3 className="w-5 h-5 text-paisabuddy-primary" />
-                  <span className="text-sm text-gray-600">Portfolio Value</span>
-                </div>
-                <div className="text-2xl font-bold text-gray-900">
-                  ₹{getTotalPortfolioValue().toLocaleString("en-IN")}
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-2 mb-2">
-                  <DollarSign className="w-5 h-5 text-paisabuddy-mint" />
-                  <span className="text-sm text-gray-600">Total P&L</span>
-                </div>
-                <div
-                  className={`text-2xl font-bold ${getTotalPnL() >= 0 ? "text-paisabuddy-mint" : "text-paisabuddy-rose"}`}
-                >
-                  {getTotalPnL() >= 0 ? "+" : ""}₹{getTotalPnL().toLocaleString("en-IN")}
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-2 mb-2">
-                  <ShoppingCart className="w-5 h-5 text-paisabuddy-primary" />
-                  <span className="text-sm text-gray-600">Holdings</span>
-                </div>
-                <div className="text-2xl font-bold text-gray-900">{holdings.length}</div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="grid lg:grid-cols-3 gap-6">
-            {/* Stock List */}
-            <div className="lg:col-span-2">
-              <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between">
-                    <span>Available Stocks</span>
-                    <Button size="sm" variant="ghost" className="text-paisabuddy-primary">
-                      <RefreshCw className="w-4 h-4" />
-                    </Button>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {seedData.simStocks.map((stock) => (
-                    <div
-                      key={stock.symbol}
-                      className="flex items-center justify-between p-4 bg-gray-50/50 rounded-xl hover:bg-gray-100/50 transition-colors"
-                    >
-                      <div>
-                        <div className="font-semibold text-gray-900">{stock.symbol}</div>
-                        <div className="text-sm text-gray-600">{stock.name}</div>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <div className="text-right">
-                          <div className="font-semibold">₹{stock.price}</div>
-                          <div
-                            className={`text-sm flex items-center gap-1 ${
-                              (stock.change || 0) >= 0 ? "text-paisabuddy-mint" : "text-paisabuddy-rose"
-                            }`}
-                          >
-                            {(stock.change || 0) >= 0 ? (
-                              <ArrowUpRight className="w-3 h-3" />
-                            ) : (
-                              <ArrowDownRight className="w-3 h-3" />
-                            )}
-                            {Math.abs(stock.change || 0)}%
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            onClick={() => openTradeDialog(stock, "buy")}
-                            className="bg-paisabuddy-mint text-white hover:bg-paisabuddy-mint/90 rounded-lg"
-                          >
-                            Buy
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => openTradeDialog(stock, "sell")}
-                            className="border-paisabuddy-rose text-paisabuddy-rose hover:bg-red-50 rounded-lg"
-                          >
-                            Sell
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Holdings & Starter Portfolios */}
-            <div className="space-y-6">
-              {/* Current Holdings */}
-              <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle>Your Holdings</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {holdings.length === 0 ? (
-                    <div className="text-center py-8 text-gray-500">
-                      <ShoppingCart className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                      <p>No holdings yet</p>
-                      <p className="text-sm">Start trading to build your portfolio</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {holdings.map((holding) => (
-                        <div key={holding.symbol} className="p-3 bg-paisabuddy-lavender/30 rounded-xl">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="font-medium text-sm">{holding.symbol}</span>
-                            <span className="text-sm">{holding.quantity} shares</span>
-                          </div>
-                          <div className="flex items-center justify-between text-xs text-gray-600">
-                            <span>Avg: ₹{holding.avgPrice.toFixed(2)}</span>
-                            <span
-                              className={
-                                holding.currentPrice >= holding.avgPrice
-                                  ? "text-paisabuddy-mint"
-                                  : "text-paisabuddy-rose"
-                              }
-                            >
-                              P&L: ₹{((holding.currentPrice - holding.avgPrice) * holding.quantity).toFixed(2)}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Starter Portfolios */}
-              <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-                <CardHeader>
-                  <CardTitle>Starter Portfolios</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {seedData.starterPortfolios.map((portfolio) => (
-                    <div key={portfolio.id} className="p-4 border border-gray-200 rounded-xl">
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-medium">{portfolio.name}</h4>
-                        <Badge variant="secondary" className="text-xs">
-                          {portfolio.allocation.stocks}% Stocks
-                        </Badge>
-                      </div>
-                      <p className="text-sm text-gray-600 mb-3">{portfolio.description}</p>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => loadStarterPortfolio(portfolio.id)}
-                        className="w-full rounded-lg border-paisabuddy-primary text-paisabuddy-primary hover:bg-paisabuddy-lavender"
-                      >
-                        Load Portfolio
-                      </Button>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Trade Dialog */}
-      <Dialog open={isTradeDialogOpen} onOpenChange={setIsTradeDialogOpen}>
-        <DialogContent className="rounded-2xl">
-          <DialogHeader>
-            <DialogTitle>
-              {tradeType === "buy" ? "Buy" : "Sell"} {selectedStock?.symbol}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <div className="text-sm text-gray-600 mb-1">Stock Price</div>
-              <div className="text-2xl font-bold">₹{selectedStock?.price}</div>
-            </div>
-            <div>
-              <label className="text-sm text-gray-600 mb-1 block">Quantity</label>
-              <Input
-                type="number"
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                placeholder="Enter quantity"
-                className="rounded-xl"
-              />
-            </div>
-            {quantity && selectedStock && (
-              <div className="p-3 bg-gray-50 rounded-xl">
-                <div className="flex justify-between text-sm">
-                  <span>Total Value:</span>
-                  <span className="font-medium">₹{(Number.parseFloat(quantity) * selectedStock.price).toFixed(2)}</span>
-                </div>
-              </div>
-            )}
-            <div className="flex gap-3">
-              <Button
-                onClick={executeTrade}
-                className={`flex-1 rounded-xl ${
-                  tradeType === "buy"
-                    ? "bg-paisabuddy-mint text-white hover:bg-paisabuddy-mint/90"
-                    : "bg-paisabuddy-rose text-white hover:bg-paisabuddy-rose/90"
-                }`}
-              >
-                {tradeType === "buy" ? "Buy" : "Sell"} Shares
-              </Button>
-              <Button variant="outline" onClick={() => setIsTradeDialogOpen(false)} className="rounded-xl">
-                Cancel
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {/* Stock Modal */}
+      <StockModal
+        stock={selectedStock}
+        isOpen={isStockModalOpen}
+        onClose={handleCloseStockModal}
+      />
     </div>
   )
 }

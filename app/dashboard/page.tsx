@@ -47,50 +47,50 @@ export default function DashboardPage() {
       <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50">
         <SandboxHeader />
 
-        <div className="pt-20 pb-8 px-4">
-          <div className="max-w-6xl mx-auto">
+        <div className="pt-20 pb-8 px-4 lg:px-6 xl:px-8">
+          <div className="max-w-7xl mx-auto">
             {/* Header */}
-            <div className="mb-8">
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome back, {seedData.user.name}!</h1>
-              <p className="text-gray-600">Here's your financial learning progress</p>
+            <div className="mb-8 lg:mb-12">
+              <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-2">Welcome back, {seedData.user.name}!</h1>
+              <p className="text-gray-600 lg:text-lg">Here's your financial learning progress</p>
             </div>
 
             {/* Main Grid */}
-            <div className="grid lg:grid-cols-3 gap-6">
+            <div className="grid lg:grid-cols-4 xl:grid-cols-3 gap-6 lg:gap-8">
               {/* Left Column - Portfolio & Balance */}
-              <div className="lg:col-span-2 space-y-6">
+              <div className="lg:col-span-3 xl:col-span-2 space-y-6 lg:space-y-8">
                 {/* Sandbox Balance Card */}
                 <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                      <Wallet className="w-5 h-5 text-paisabuddy-primary" />
+                  <CardHeader className="pb-4 lg:pb-6">
+                    <CardTitle className="flex items-center gap-3 text-lg lg:text-xl">
+                      <Wallet className="w-6 h-6 text-paisabuddy-primary" />
                       Sandbox Balance
                     </CardTitle>
                   </CardHeader>
-                  <CardContent>
-                    <div className="flex items-end gap-4 mb-4">
-                      <div className="text-3xl font-bold text-gray-900">
+                  <CardContent className="space-y-4 lg:space-y-6">
+                    <div className="flex items-end gap-4 lg:gap-6 mb-4">
+                      <div className="text-3xl lg:text-4xl font-bold text-gray-900">
                         ₹{seedData.user.sandboxBalance.toLocaleString("en-IN")}
                       </div>
                       <div
-                        className={`flex items-center gap-1 text-sm ${portfolioChange >= 0 ? "text-paisabuddy-mint" : "text-paisabuddy-rose"}`}
+                        className={`flex items-center gap-1 text-sm lg:text-base ${portfolioChange >= 0 ? "text-paisabuddy-mint" : "text-paisabuddy-rose"}`}
                       >
                         {portfolioChange >= 0 ? (
-                          <ArrowUpRight className="w-4 h-4" />
+                          <ArrowUpRight className="w-4 h-4 lg:w-5 lg:h-5" />
                         ) : (
-                          <ArrowDownRight className="w-4 h-4" />
+                          <ArrowDownRight className="w-4 h-4 lg:w-5 lg:h-5" />
                         )}
                         {Math.abs(portfolioChange)}%
                       </div>
                     </div>
-                    <div className="flex gap-3">
-                      <Link href="/simulator">
-                        <Button className="gradient-paisabuddy text-white rounded-xl">Start Trading</Button>
+                    <div className="flex flex-col sm:flex-row gap-3 lg:gap-4">
+                      <Link href="/simulator" className="flex-1">
+                        <Button className="w-full gradient-paisabuddy text-white rounded-xl lg:text-base lg:py-6">Start Trading</Button>
                       </Link>
-                      <Link href="/learn">
+                      <Link href="/learn" className="flex-1">
                         <Button
                           variant="outline"
-                          className="rounded-xl border-paisabuddy-primary text-paisabuddy-primary bg-transparent"
+                          className="w-full rounded-xl border-paisabuddy-primary text-paisabuddy-primary bg-transparent lg:text-base lg:py-6"
                         >
                           Learn More
                         </Button>
@@ -101,34 +101,34 @@ export default function DashboardPage() {
 
                 {/* Portfolio Overview */}
                 <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                      <BarChart3 className="w-5 h-5 text-paisabuddy-primary" />
+                  <CardHeader className="pb-4 lg:pb-6">
+                    <CardTitle className="flex items-center gap-3 text-lg lg:text-xl">
+                      <BarChart3 className="w-6 h-6 text-paisabuddy-primary" />
                       Portfolio Overview
                     </CardTitle>
                   </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-3 gap-4 mb-6">
+                  <CardContent className="space-y-4 lg:space-y-6">
+                    <div className="grid grid-cols-3 gap-4 lg:gap-6 mb-6">
                       <div className="text-center">
-                        <div className="text-2xl font-bold text-gray-900">₹{portfolioValue.toLocaleString("en-IN")}</div>
+                        <div className="text-2xl lg:text-3xl font-bold text-gray-900">₹{portfolioValue.toLocaleString("en-IN")}</div>
                         <div className="text-sm text-gray-500">Total Value</div>
                       </div>
                       <div className="text-center">
-                        <div className="text-2xl font-bold text-paisabuddy-mint">+₹2,500</div>
+                        <div className="text-2xl lg:text-3xl font-bold text-paisabuddy-mint">+₹2,500</div>
                         <div className="text-sm text-gray-500">Today's P&L</div>
                       </div>
                       <div className="text-center">
-                        <div className="text-2xl font-bold text-paisabuddy-primary">5</div>
+                        <div className="text-2xl lg:text-3xl font-bold text-paisabuddy-primary">5</div>
                         <div className="text-sm text-gray-500">Holdings</div>
                       </div>
                     </div>
 
                     {/* Simple Chart Placeholder */}
-                    <div className="h-32 bg-gradient-to-r from-paisabuddy-lavender to-paisabuddy-primary/10 rounded-xl flex items-end justify-between p-4">
+                    <div className="h-32 lg:h-40 bg-gradient-to-r from-paisabuddy-lavender to-paisabuddy-primary/10 rounded-xl flex items-end justify-between p-4 lg:p-6">
                       {[65, 45, 80, 55, 90, 70, 85].map((height, i) => (
                         <div
                           key={i}
-                          className="bg-paisabuddy-primary rounded-t-sm w-6 opacity-80"
+                          className="bg-paisabuddy-primary rounded-t-sm w-6 lg:w-8 opacity-80"
                           style={{ height: `${height}%` }}
                         />
                       ))}
@@ -139,36 +139,36 @@ export default function DashboardPage() {
 
                 {/* Quick Actions */}
                 <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-lg">Quick Actions</CardTitle>
+                  <CardHeader className="pb-4 lg:pb-6">
+                    <CardTitle className="text-lg lg:text-xl">Quick Actions</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
                       <Link href="/simulator">
                         <Button
                           variant="outline"
-                          className="w-full h-20 flex-col gap-2 rounded-xl border-paisabuddy-primary/20 hover:bg-paisabuddy-lavender bg-transparent"
+                          className="w-full h-20 lg:h-24 flex-col gap-2 lg:gap-3 rounded-xl border-paisabuddy-primary/20 hover:bg-paisabuddy-lavender bg-transparent"
                         >
-                          <TrendingUp className="w-5 h-5 text-paisabuddy-primary" />
-                          <span className="text-sm">Trade Stocks</span>
+                          <TrendingUp className="w-5 h-5 lg:w-6 lg:h-6 text-paisabuddy-primary" />
+                          <span className="text-sm lg:text-base">Trade Stocks</span>
                         </Button>
                       </Link>
                       <Link href="/learn">
                         <Button
                           variant="outline"
-                          className="w-full h-20 flex-col gap-2 rounded-xl border-paisabuddy-mint/20 hover:bg-green-50 bg-transparent"
+                          className="w-full h-20 lg:h-24 flex-col gap-2 lg:gap-3 rounded-xl border-paisabuddy-mint/20 hover:bg-green-50 bg-transparent"
                         >
-                          <BookOpen className="w-5 h-5 text-paisabuddy-mint" />
-                          <span className="text-sm">Learn</span>
+                          <BookOpen className="w-5 h-5 lg:w-6 lg:h-6 text-paisabuddy-mint" />
+                          <span className="text-sm lg:text-base">Learn</span>
                         </Button>
                       </Link>
                       <Link href="/fraud">
                         <Button
                           variant="outline"
-                          className="w-full h-20 flex-col gap-2 rounded-xl border-paisabuddy-rose/20 hover:bg-red-50 bg-transparent"
+                          className="w-full h-20 lg:h-24 flex-col gap-2 lg:gap-3 rounded-xl border-paisabuddy-rose/20 hover:bg-red-50 bg-transparent col-span-2 lg:col-span-1"
                         >
-                          <Shield className="w-5 h-5 text-paisabuddy-rose" />
-                          <span className="text-sm">Fraud Test</span>
+                          <Shield className="w-5 h-5 lg:w-6 lg:h-6 text-paisabuddy-rose" />
+                          <span className="text-sm lg:text-base">Fraud Test</span>
                         </Button>
                       </Link>
                     </div>

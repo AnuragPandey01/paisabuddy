@@ -285,6 +285,15 @@
   }
 }
 
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
 .animate-fade-in {
   animation: fadeIn 0.15s ease-out;
 }
@@ -323,4 +332,164 @@
 
 .animate-slide-out-to-bottom {
   animation: slideOutToBottom 0.3s ease-out;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Desktop-specific improvements */
+@media (min-width: 1024px) {
+  /* Improved scrollbars */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: var(--muted);
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: var(--muted-foreground);
+    border-radius: 4px;
+    opacity: 0.5;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--foreground);
+    opacity: 0.8;
+  }
+
+  /* Enhanced card hover effects for desktop */
+  .desktop-hover-lift {
+    transition: all 0.2s ease-in-out;
+  }
+  
+  .desktop-hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Better focus indicators for desktop */
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Better mobile touch targets */
+@media (max-width: 1023px) {
+  /* Ensure touch targets are at least 44px */
+  button, 
+  input[type="button"], 
+  input[type="submit"], 
+  input[type="reset"] {
+    min-height: 44px;
+  }
+
+  /* Improve mobile readability */
+  body {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+}
+
+/* High DPI display optimizations */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .gradient-paisabuddy {
+    background: linear-gradient(
+      135deg,
+      var(--paisabuddy-primary) 0%,
+      var(--paisabuddy-primary-light) 60%
+    );
+  }
+}
+
+/* Print styles */
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  
+  body {
+    background: white !important;
+    color: black !important;
+  }
+}
+
+/* Additional utility classes for better desktop/mobile experience */
+.mobile-only {
+  display: block;
+}
+
+.desktop-only {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .mobile-only {
+    display: none;
+  }
+  
+  .desktop-only {
+    display: block;
+  }
+  
+  .lg-desktop-only {
+    display: block;
+  }
+}
+
+@media (min-width: 1280px) {
+  .xl-desktop-only {
+    display: block;
+  }
+}
+
+/* Enhanced grid utilities for better desktop layouts */
+@media (min-width: 1024px) {
+  .desktop-grid-auto {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+  
+  .desktop-grid-sidebar {
+    grid-template-columns: 300px 1fr;
+  }
+  
+  .desktop-grid-main {
+    grid-template-columns: 1fr 350px;
+  }
+}
+
+/* Improved spacing for desktop */
+@media (min-width: 1024px) {
+  .desktop-space-y-8 > * + * {
+    margin-top: 2rem;
+  }
+  
+  .desktop-space-y-12 > * + * {
+    margin-top: 3rem;
+  }
+}
+
+/* Better typography for different screen sizes */
+@media (min-width: 1024px) {
+  .responsive-text-lg {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .responsive-text-lg {
+    font-size: 1.25rem;
+    line-height: 1.875rem;
+  }
 }
