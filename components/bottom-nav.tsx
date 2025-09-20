@@ -7,6 +7,9 @@ import { Home, Shield, GraduationCap, Gamepad2 } from "lucide-react";
 export function BottomNav() {
   const pathname = usePathname();
 
+  // Debug: log the pathname to see what we're getting
+  console.log("Current pathname:", pathname);
+
   const navItems = [
     { href: "/dashboard", label: "Dashboard", icon: Home },
     { href: "/fraud", label: "Fraud", icon: Shield },
@@ -19,16 +22,27 @@ export function BottomNav() {
       <nav className="bg-white/20 backdrop-blur-md border border-white/30 rounded-full shadow-2xl px-6 py-3">
         <div className="flex items-center space-x-1">
           {navItems.map(({ href, label, icon: Icon }) => {
-            const isActive =
-              pathname === href ||
-              (href !== "/dashboard" && pathname.startsWith(href));
+            const isActive = (() => {
+              // For dashboard, check if we're on root or dashboard
+              if (href === "/dashboard") {
+                return (
+                  pathname === "/dashboard" ||
+                  pathname === "/" ||
+                  pathname === ""
+                );
+              }
+              // For other routes, check exact match or starts with
+              return pathname === href || pathname.startsWith(href + "/");
+            })();
 
             return (
               <Link
                 key={href}
                 href={href}
                 className={`flex flex-col items-center justify-center py-2 px-4 rounded-full transition-all duration-200 min-w-0 group ${
-                  isActive ? "bg-paisabuddy-primary/20" : "hover:bg-white/20"
+                  isActive
+                    ? "bg-paisabuddy-primary/20 text-paisabuddy-primary shadow-lg border border-paisabuddy-primary/30"
+                    : "hover:bg-white/20"
                 }`}
               >
                 <Icon
