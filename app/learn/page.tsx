@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress"
 import { SandboxHeader } from "@/components/sandbox-header"
 import { getSeedData, type SeedData } from "@/lib/data"
 import PrivateRoute from "@/components/PrivateRoutes"
+import { FinanceGames } from "@/components/games/finance-games"
 import Link from "next/link"
 import { BookOpen, Clock, Award, Play, Home, Star } from "lucide-react"
 
@@ -106,6 +107,8 @@ export default function LearnPage() {
                   </div>
                 </CardContent>
               </Card>
+
+              <FinanceGames />
 
               {/* Learning Path */}
               <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
