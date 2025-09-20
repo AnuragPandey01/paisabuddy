@@ -11,6 +11,7 @@ import PrivateRoute from "@/components/PrivateRoutes"
 import { FinanceGames } from "@/components/games/finance-games"
 import Link from "next/link"
 import { BookOpen, Clock, Award, Play, Home, Star } from "lucide-react"
+import pb from "@/lib/pb"
 
 export default function LearnPage() {
   const [seedData, setSeedData] = useState<SeedData | null>(null)
@@ -19,13 +20,16 @@ export default function LearnPage() {
 
   useEffect(() => {
     getSeedData().then(setSeedData)
-    // Load progress from localStorage
-    const saved = localStorage.getItem("paisabuddy-learning-progress")
+    async function getData() {
+    const saved = await pb.collection('learn_xp').getFullList();
     if (saved) {
       const progress = JSON.parse(saved)
       setCompletedLessons(progress.completedLessons || [])
       setTotalXP(progress.totalXP || 0)
     }
+    }
+    // Load progress from PocketBase
+    getData()
   }, [])
 
   const getLevel = (xp: number) => {

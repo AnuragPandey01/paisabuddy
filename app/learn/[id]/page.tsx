@@ -10,6 +10,7 @@ import { getSeedData, type SeedData, type Lesson } from "@/lib/data"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { ChevronLeft, ChevronRight, Award, CheckCircle, XCircle, Home } from "lucide-react"
+import pb from "@/lib/pb"
 
 export default function LessonPage() {
   const params = useParams()
@@ -46,7 +47,7 @@ export default function LessonPage() {
     }
   }
 
-  const submitQuiz = () => {
+  const submitQuiz = async () => {
     if (!lesson || selectedAnswer === null) return
 
     const question = lesson.quiz[0]
@@ -56,13 +57,13 @@ export default function LessonPage() {
 
     if (correct) {
       // Save progress
-      const saved = localStorage.getItem("paisabuddy-learning-progress")
+      const saved = await pb.collection('learn_xp').getFullList();
       const progress = saved ? JSON.parse(saved) : { completedLessons: [], totalXP: 0 }
 
       if (!progress.completedLessons.includes(lesson.id)) {
         progress.completedLessons.push(lesson.id)
         progress.totalXP += lesson.xp
-        localStorage.setItem("paisabuddy-learning-progress", JSON.stringify(progress))
+        const record = await pb.collection('learn_xp').create(progress);
         setCompleted(true)
       }
     }

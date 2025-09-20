@@ -102,57 +102,75 @@ export default function ExpensePage() {
   const [totalXP, setTotalXP] = useState(1250)
   const [achievements, setAchievements] = useState(['Budget Tracker', 'Savings Hero'])
 
-  // Sample data
-  useEffect(() => {
-    const sampleExpenses: Expense[] = [
-      { id: '1', amount: 25000, category: 'Rent/Mortgage', description: 'Monthly rent', date: '2025-09-01', type: 'need' },
-      { id: '2', amount: 5000, category: 'Groceries', description: 'Weekly groceries', date: '2025-09-15', type: 'need' },
-      { id: '3', amount: 3000, category: 'Dining Out', description: 'Restaurant dinner', date: '2025-09-18', type: 'want' },
-      { id: '4', amount: 10000, category: 'Emergency Fund', description: 'Monthly savings', date: '2025-09-01', type: 'savings' },
-      { id: '5', amount: 2000, category: 'Entertainment', description: 'Movie tickets', date: '2025-09-19', type: 'want' }
-    ]
-    setExpenses(sampleExpenses)
-  }, [])
-
   const calculateSpending = (type: 'need' | 'want' | 'savings') => {
+    // Ensure expenses is an array before filtering
+    if (!Array.isArray(expenses)) {
+      console.warn('Expenses is not an array:', expenses)
+      return 0
+    }
     return expenses
       .filter(expense => expense.type === type)
       .reduce((total, expense) => total + expense.amount, 0)
   }
 
-  const needsSpent = calculateSpending('need')
-  const wantsSpent = calculateSpending('want')
-  const savingsSpent = calculateSpending('savings')
+  const needsSpent = calculateSpending('need') || 0
+  const wantsSpent = calculateSpending('want') || 0 
+  const savingsSpent = calculateSpending('savings') || 0
 
   const needsPercentage = (needsSpent / budget.needs) * 100
   const wantsPercentage = (wantsSpent / budget.wants) * 100
   const savingsPercentage = (savingsSpent / budget.savings) * 100
 
   const addExpense  = async (newExpense: Omit<Expense, 'id'>) => {
-    const expense: Expense = {
-      ...newExpense,
-      id: Date.now().toString()
+    try {
+      const expenseData = {
+        data: {
+          amount: newExpense.amount,
+          category: newExpense.category,
+          description: newExpense.description,
+          date: newExpense.date,
+          type: newExpense.type,
+        },
+        user_id: pb.authStore.model?.id
+      }
+
+      const record = await pb.collection('expenses').create(expenseData);
+      const expense: Expense = {
+        ...newExpense,
+        id: record.id
+      }
+      
+      setExpenses([...expenses, expense])
+      setTotalXP(prev => prev + 10)
+      setIsAddExpenseOpen(false)
+    } catch (error) {
+      console.error('Failed to create expense:', error)
+      console.error('Error details:', JSON.stringify(error, null, 2))
     }
-      // Console log the new expense being added
-  console.log('Adding new expense:', expense)
-  console.log('Expense details:', {
-    amount: expense.amount,
-    category: expense.category,
-    description: expense.description,
-    type: expense.type,
-    date: expense.date
-  })
-//   const record = await pb.collection('expenses').create(expense);
-    setExpenses([...expenses, expense])
-    setTotalXP(prev => prev + 10) // Add XP for tracking expense
-    setIsAddExpenseOpen(false)
   }
 
-  const getBudgetStatus = (percentage: number) => {
-    if (percentage <= 75) return { color: 'bg-green-500', status: 'On Track' }
-    if (percentage <= 90) return { color: 'bg-yellow-500', status: 'Warning' }
-    return { color: 'bg-red-500', status: 'Over Budget' }
-  }
+  useEffect(() => {
+    async function getData() {
+      try {
+        const records = await pb.collection('expenses').getFullList();
+        // Map the records to match the Expense interface
+        const mappedExpenses: Expense[] = records.map(record => ({
+          id: record.id,
+          amount: record.data?.amount || record.amount,
+          category: record.data?.category || record.category,
+          description: record.data?.description || record.description,
+          date: record.data?.date || record.date,
+          type: record.data?.type || record.type
+        }))
+        setExpenses(mappedExpenses)
+        console.log('Fetched expenses:', mappedExpenses)
+      } catch (error) {
+        console.error('Failed to fetch expenses:', error)
+        setExpenses([]) // Ensure expenses is always an array
+      }
+    }
+    getData()
+  }, [])
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50">
@@ -179,10 +197,6 @@ export default function ExpensePage() {
                 <div className="flex items-center gap-2 px-4 py-3 bg-white/80 backdrop-blur-sm rounded-xl shadow-paisabuddy border border-paisabuddy-primary/20">
                   <Star className="h-5 w-5 text-paisabuddy-primary" />
                   <span className="text-sm font-semibold text-paisabuddy-primary">{totalXP} XP</span>
-                </div>
-                <div className="flex items-center gap-2 px-4 py-3 bg-white/80 backdrop-blur-sm rounded-xl shadow-paisabuddy border border-paisabuddy-mint/30">
-                  <Trophy className="h-5 w-5 text-paisabuddy-mint" />
-                  <span className="text-sm font-semibold text-paisabuddy-mint">{currentStreak} day streak</span>
                 </div>
               </div>
               
@@ -760,8 +774,8 @@ function AnalyticsView({ expenses, budget, monthlyIncome }: {
 
   // Prepare monthly trend data (last 6 months)
   const monthlyData = [
-    { month: "July", amount: 42000, budget: monthlyIncome },
-    { month: "August", amount: 38000, budget: monthlyIncome },
+    { month: "July", amount: 0, budget: monthlyIncome },
+    { month: "August", amount: 0, budget: monthlyIncome },
     { month: "September", amount: expenses.reduce((sum, e) => sum + e.amount, 0), budget: monthlyIncome },
     { month: "October", amount: 0, budget: monthlyIncome },
     { month: "November", amount: 0, budget: monthlyIncome },
