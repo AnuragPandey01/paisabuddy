@@ -22,12 +22,12 @@ interface StockItemProps {
 
 export function StockItem({ stock, layout = "list", onStockClick }: StockItemProps) {
   const handleClick = () => {
-    onStockClick?.(stock)
+    // onStockClick?.(stock)
   }
   if (layout === "card") {
     return (
       <Card 
-        className="p-6 hover:shadow-lg transition-all cursor-pointer bg-gradient-to-br from-card to-card/90"
+        className="p-6 hover:shadow-lg transition-all bg-gradient-to-br from-card to-card/90"
         onClick={handleClick}
       >
         <div className="space-y-4">
@@ -62,17 +62,17 @@ export function StockItem({ stock, layout = "list", onStockClick }: StockItemPro
               {stock.category}
             </Badge>
             <div className="flex">
-              {[...Array(5)].map((_, i) => (
+              {/* {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
                   className={`w-4 h-4 ${i < stock.rating ? "text-yellow-400 fill-yellow-400" : "text-muted"}`}
                 />
-              ))}
+              ))} */}
             </div>
           </div>
 
           {/* Action Button */}
-          <Button 
+          {/* <Button 
             className="w-full bg-primary hover:bg-primary/90"
             onClick={(e) => {
               e.stopPropagation()
@@ -81,7 +81,7 @@ export function StockItem({ stock, layout = "list", onStockClick }: StockItemPro
           >
             <ShoppingCart className="w-4 h-4 mr-2" />
             Trade Now
-          </Button>
+          </Button> */}
         </div>
       </Card>
     )

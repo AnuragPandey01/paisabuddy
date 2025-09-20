@@ -131,47 +131,6 @@ export function StockModal({ stock, isOpen, onClose }: StockModalProps) {
         </DialogHeader>
 
         <div className="space-y-6">
-          {/* Price Overview */}
-          <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
-            <div className="flex items-center gap-6">
-              <div>
-                <p className="text-sm text-muted-foreground">Current Price</p>
-                <p className="text-3xl font-bold">₹{stock.price.toLocaleString("en-IN")}</p>
-              </div>
-              <div className={`flex items-center gap-2 px-3 py-2 rounded-lg ${
-                isPositive 
-                  ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400" 
-                  : "bg-red-50 text-red-600 dark:bg-red-950/20 dark:text-red-400"
-              }`}>
-                {isPositive ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
-                <span className="font-semibold text-lg">
-                  {isPositive ? "+" : ""}{stock.change.toFixed(2)}%
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="text-right">
-                {/* <p className="text-sm text-muted-foreground">Rating</p> */}
-                {/* <div className="flex">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`w-5 h-5 ${i < stock.rating ? "text-yellow-400 fill-yellow-400" : "text-muted"}`}
-                    />
-                  ))}
-                </div> */}
-              </div>
-              {/* <Button
-                variant="outline"
-                size="sm"
-                onClick={handleAddToWatchlist}
-                className="flex items-center gap-2"
-              >
-                <Star className="w-4 h-4" />
-                Watchlist
-              </Button> */}
-            </div>
-          </div>
 
           <Separator />
 

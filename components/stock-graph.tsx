@@ -204,6 +204,14 @@ export function StockGraph({
           </LineChart>
         </ChartContainer>
       </CardContent>
+      <div className="grid grid-cols-2 gap-3">
+        <Button className="bg-green-600 text-white hover:bg-green-700">
+  Buy
+</Button>
+<Button className="bg-red-600 text-white hover:bg-red-700">
+  Sell
+</Button>
+      </div>
 
       {/* Stats Footer */}
       <CardFooter className="pt-4 border-t border-gray-100">
