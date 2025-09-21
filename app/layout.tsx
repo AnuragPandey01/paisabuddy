@@ -32,7 +32,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`font-sans ${poppins.variable} ${inter.variable} antialiased`}
+        className={`font-sans ${poppins.variable} ${inter.variable} antialiased pb-24`}
       >
         <Suspense fallback={null}>{children}</Suspense>
         <BottomNav />
