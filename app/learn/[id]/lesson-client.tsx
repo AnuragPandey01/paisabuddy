@@ -41,11 +41,12 @@ export default function LessonPageClient() {
     } getData()
   }, [params.id])
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     const data = {
     "data": {earned_xp: lesson?.xp || 0, completed: completed},
     "user_id": pb.authStore.model?.id,
 };
+const record = await pb.collection('user_xp').create(data);
 
     router.push(`/learn/${params.id}`);
   } 

@@ -18,6 +18,7 @@ import {
   RotateCcw
 } from "lucide-react"
 import Link from "next/link"
+import { updateGameStats } from "@/lib/xp-manager"
 
 interface EmailEvidence {
   id: string
@@ -206,11 +207,11 @@ export function EmailDetectiveGame() {
     setGameCompleted(true)
     setShowResults(true)
 
-    // Save to localStorage
-    const saved = localStorage.getItem("paisabuddy-learning-progress")
-    const progress = saved ? JSON.parse(saved) : { totalXP: 0, completedLessons: [] }
-    progress.totalXP = (progress.totalXP || 0) + Math.min(finalScore, 150)
-    localStorage.setItem("paisabuddy-learning-progress", JSON.stringify(progress))
+    // Award XP using centralized system
+    const xpEarned = Math.min(finalScore, 150)
+    if (xpEarned > 0) {
+      updateGameStats({}, xpEarned, 'email-detective')
+    }
   }
 
   const formatTime = (seconds: number) => {

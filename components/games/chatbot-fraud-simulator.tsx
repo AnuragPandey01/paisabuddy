@@ -24,6 +24,7 @@ import {
   Gift
 } from "lucide-react"
 import Link from "next/link"
+import { updateGameStats } from "@/lib/xp-manager"
 
 interface Message {
   id: string
@@ -243,11 +244,11 @@ export function ChatbotFraudSimulator() {
     setTimeout(() => {
       setShowResults(true)
       
-      // Save XP to localStorage
-      const saved = localStorage.getItem("paisabuddy-learning-progress")
-      const progress = saved ? JSON.parse(saved) : { totalXP: 0, completedLessons: [] }
-      progress.totalXP = (progress.totalXP || 0) + Math.max(0, Math.min(score + 50, 150))
-      localStorage.setItem("paisabuddy-learning-progress", JSON.stringify(progress))
+      // Award XP using centralized system
+      const xpEarned = Math.max(0, Math.min(score + 50, 150))
+      if (xpEarned > 0) {
+        updateGameStats({}, xpEarned, 'chatbot-fraud-simulator')
+      }
     }, 2000)
   }
 

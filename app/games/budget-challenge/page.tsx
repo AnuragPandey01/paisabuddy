@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Trophy, Target, Home, RotateCcw, Star } from "lucide-react"
 import Link from "next/link"
+import { updateGameStats } from "@/lib/xp-manager"
 
 interface Item {
   id: string
@@ -118,11 +119,11 @@ export default function BudgetChallengePage() {
       completed: true
     }))
 
-    // Save XP to localStorage
-    const saved = localStorage.getItem("paisabuddy-learning-progress")
-    const progress = saved ? JSON.parse(saved) : { totalXP: 0, completedLessons: [] }
-    progress.totalXP = (progress.totalXP || 0) + Math.min(finalScore, 100)
-    localStorage.setItem("paisabuddy-learning-progress", JSON.stringify(progress))
+    // Award XP using centralized system
+    const xpEarned = Math.min(finalScore, 100)
+    if (xpEarned > 0) {
+      updateGameStats({}, xpEarned, 'budget-challenge')
+    }
   }
 
   const resetGame = () => {

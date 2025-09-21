@@ -11,43 +11,72 @@ import PrivateRoute from "@/components/PrivateRoutes"
 import { FinanceGames } from "@/components/games/finance-games"
 import Link from "next/link"
 import { BookOpen, Clock, Award, Play, Home, Star, GraduationCap, Gamepad2 } from "lucide-react"
+import { getUserXPData, getLevelFromXP, getProgressToNextLevel, migrateOldXPData, type UserXPData } from "@/lib/xp-manager"
+import { XPDebugPanel } from "@/components/xp-debug-panel"
 
 export default function LearnPage() {
   const [seedData, setSeedData] = useState<SeedData | null>(null)
-  const [completedLessons, setCompletedLessons] = useState<string[]>([])
-  const [totalXP, setTotalXP] = useState(0)
+  const [userXPData, setUserXPData] = useState<UserXPData | null>(null)
   const [activeSection, setActiveSection] = useState<'learning' | 'games'>('learning')
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'basics' | 'investing' | 'advanced'>('all')
 
+  const refreshXPData = () => {
+    const xpData = getUserXPData()
+    setUserXPData(xpData)
+    console.log('🔄 Refreshed XP data on learn page:', xpData)
+  }
+
   useEffect(() => {
     getSeedData().then(setSeedData)
-    // Load progress from localStorage
-    const saved = localStorage.getItem("paisabuddy-learning-progress")
-    if (saved) {
-      const progress = JSON.parse(saved)
-      setCompletedLessons(progress.completedLessons || [])
-      setTotalXP(progress.totalXP || 0)
+    // Load and migrate XP data on first load only
+    const xpData = migrateOldXPData()
+    setUserXPData(xpData)
+    console.log('🚀 Initial XP data loaded on learn page:', xpData)
+  }, [])
+
+  // Add focus event listener to refresh XP when user returns to the page
+  useEffect(() => {
+    const handleFocus = () => {
+      refreshXPData()
+    }
+
+    window.addEventListener('focus', handleFocus)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        refreshXPData()
+      }
+    })
+
+    return () => {
+      window.removeEventListener('focus', handleFocus)
+      document.removeEventListener('visibilitychange', handleFocus)
     }
   }, [])
 
   const getLevel = (xp: number) => {
-    if (xp < 100) return { level: 1, title: "Beginner" }
-    if (xp < 300) return { level: 2, title: "Learner" }
-    if (xp < 600) return { level: 3, title: "Explorer" }
-    if (xp < 1000) return { level: 4, title: "Investor" }
-    return { level: 5, title: "Expert" }
+    return getLevelFromXP(xp)
   }
 
-  const currentLevel = getLevel(totalXP)
-  const nextLevelXP = currentLevel.level === 5 ? 1000 : [100, 300, 600, 1000][currentLevel.level - 1]
-  const progressToNext = currentLevel.level === 5 ? 100 : (totalXP / nextLevelXP) * 100
+  if (!seedData || !userXPData) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-paisabuddy-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-paisabuddy-muted">Loading lessons...</p>
+        </div>
+      </div>
+    )
+  }
+
+  const currentLevel = getLevel(userXPData.totalXP)
+  const progressToNext = getProgressToNextLevel(userXPData.totalXP)
 
   // Calculate progress for each category
   const getCategoryProgress = (category: 'basics' | 'investing' | 'advanced') => {
     if (!seedData) return { completed: 0, total: 0, percentage: 0 }
     
     const categoryLessons = seedData.lessons.filter(lesson => lesson.category === category)
-    const completed = categoryLessons.filter(lesson => completedLessons.includes(lesson.id)).length
+    const completed = categoryLessons.filter(lesson => userXPData.completedLessons.includes(lesson.id)).length
     const total = categoryLessons.length
     const percentage = total > 0 ? (completed / total) * 100 : 0
     
@@ -58,7 +87,7 @@ export default function LearnPage() {
   const investingProgress = getCategoryProgress('investing')
   const advancedProgress = getCategoryProgress('advanced')
 
-  if (!seedData) {
+  if (!seedData || !userXPData) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50 flex items-center justify-center">
         <div className="text-center">
@@ -107,18 +136,18 @@ export default function LearnPage() {
                       <div className="flex justify-between text-sm mb-2">
                         <span>XP Progress</span>
                         <span>
-                          {totalXP}/{nextLevelXP}
+                          {userXPData.totalXP}/{progressToNext.next}
                         </span>
                       </div>
-                      <Progress value={progressToNext} className="h-2" />
+                      <Progress value={progressToNext.percentage} className="h-2" />
                     </div>
                     <div className="grid grid-cols-2 gap-4 text-center">
                       <div>
-                        <div className="text-2xl font-bold text-paisabuddy-primary">{totalXP}</div>
+                        <div className="text-2xl font-bold text-paisabuddy-primary">{userXPData.totalXP}</div>
                         <div className="text-xs text-gray-600">Total XP</div>
                       </div>
                       <div>
-                        <div className="text-2xl font-bold text-paisabuddy-mint">{completedLessons.length}</div>
+                        <div className="text-2xl font-bold text-paisabuddy-mint">{userXPData.completedLessons.length}</div>
                         <div className="text-xs text-gray-600">Completed</div>
                       </div>
                     </div>
@@ -274,7 +303,7 @@ export default function LearnPage() {
                         {seedData.lessons
                           .filter(lesson => lesson.category === 'basics')
                           .map((lesson) => {
-                            const isCompleted = completedLessons.includes(lesson.id)
+                            const isCompleted = userXPData.completedLessons.includes(lesson.id)
                             return (
                               <Card
                                 key={lesson.id}
@@ -352,7 +381,7 @@ export default function LearnPage() {
                         {seedData.lessons
                           .filter(lesson => lesson.category === 'investing')
                           .map((lesson) => {
-                            const isCompleted = completedLessons.includes(lesson.id)
+                            const isCompleted = userXPData.completedLessons.includes(lesson.id)
                             return (
                               <Card
                                 key={lesson.id}
@@ -430,7 +459,7 @@ export default function LearnPage() {
                         {seedData.lessons
                           .filter(lesson => lesson.category === 'advanced')
                           .map((lesson) => {
-                            const isCompleted = completedLessons.includes(lesson.id)
+                            const isCompleted = userXPData.completedLessons.includes(lesson.id)
                             return (
                               <Card
                                 key={lesson.id}

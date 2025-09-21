@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, use } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -10,6 +10,8 @@ import { getSeedData, type SeedData, type Lesson } from "@/lib/data"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { ChevronLeft, ChevronRight, Award, CheckCircle, XCircle, Home } from "lucide-react"
+import pb from "@/lib/pb"
+import { completeLesson, getUserXPData, isLessonCompleted } from "@/lib/xp-manager"
 
 export default function LessonPage() {
   const params = useParams()
@@ -23,11 +25,18 @@ export default function LessonPage() {
   const [isCorrect, setIsCorrect] = useState(false)
   const [completed, setCompleted] = useState(false)
 
+
   useEffect(() => {
     getSeedData().then((data) => {
       setSeedData(data)
       const foundLesson = data.lessons.find((l) => l.id === params.id)
       setLesson(foundLesson || null)
+      
+      // Check if lesson is already completed
+      if (foundLesson) {
+        const alreadyCompleted = isLessonCompleted(foundLesson.id)
+        setCompleted(alreadyCompleted)
+      }
     })
   }, [params.id])
 
@@ -46,6 +55,23 @@ export default function LessonPage() {
     }
   }
 
+  useEffect(() => {
+    // Keep the PocketBase XP tracking for now
+    async function getData() {
+      try {
+        const records = await pb.collection('user_xp').getFullList();
+        console.log("User XP records:", records);
+      } catch (error) {
+        console.log("Error fetching user XP records:", error);
+      }
+    }
+    getData()
+  }, [])
+
+  const handleContinue = async () => {
+    router.push(`/learn`);
+  }
+
   const submitQuiz = () => {
     if (!lesson || selectedAnswer === null) return
 
@@ -54,17 +80,18 @@ export default function LessonPage() {
     setIsCorrect(correct)
     setShowResult(true)
 
-    if (correct) {
-      // Save progress
-      const saved = localStorage.getItem("paisabuddy-learning-progress")
-      const progress = saved ? JSON.parse(saved) : { completedLessons: [], totalXP: 0 }
+    console.log('Quiz submission:', { correct, lessonId: lesson.id, xp: lesson.xp })
+    console.log('Is lesson already completed?', isLessonCompleted(lesson.id))
 
-      if (!progress.completedLessons.includes(lesson.id)) {
-        progress.completedLessons.push(lesson.id)
-        progress.totalXP += lesson.xp
-        localStorage.setItem("paisabuddy-learning-progress", JSON.stringify(progress))
-        setCompleted(true)
-      }
+    if (correct && !isLessonCompleted(lesson.id)) {
+      console.log('Awarding XP for lesson completion...')
+      // Award XP and mark lesson as completed
+      const updatedData = completeLesson(lesson.id, lesson.xp)
+      console.log('Lesson completion result:', updatedData)
+      setCompleted(true)
+    } else if (correct && isLessonCompleted(lesson.id)) {
+      console.log('Lesson already completed, no XP awarded')
+      setCompleted(true)
     }
   }
 
@@ -330,11 +357,11 @@ export default function LessonPage() {
                         Try Again
                       </Button>
                     )}
-                    <Link href="/learn">
+                    <Button onClick={handleContinue}>
                       <Button className="gradient-paisabuddy text-white rounded-xl">
                         {isCorrect ? "Continue Learning" : "Back to Lessons"}
                       </Button>
-                    </Link>
+                    </Button>
                   </>
                 ) : (
                   <Button

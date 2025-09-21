@@ -19,6 +19,7 @@ import {
   Target,
   Inbox
 } from "lucide-react"
+import { updateGameStats } from "@/lib/xp-manager"
 import Link from "next/link"
 
 interface Email {
@@ -212,11 +213,11 @@ export function PhishingChallenge() {
     setShowResults(true)
     setGameStarted(false)
 
-    // Save XP to localStorage
-    const saved = localStorage.getItem("paisabuddy-learning-progress")
-    const progress = saved ? JSON.parse(saved) : { totalXP: 0, completedLessons: [] }
-    progress.totalXP = (progress.totalXP || 0) + Math.min(score, 200)
-    localStorage.setItem("paisabuddy-learning-progress", JSON.stringify(progress))
+    // Award XP using centralized system
+    const xpEarned = Math.min(score, 200)
+    if (xpEarned > 0) {
+      updateGameStats({}, xpEarned, 'phishing-challenge')
+    }
   }
 
   const resetGame = () => {

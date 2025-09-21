@@ -32,6 +32,7 @@ import {
   Bird
 } from "lucide-react"
 import Link from "next/link"
+import { getUserXPData, saveUserXPData, unlockAchievement } from "@/lib/xp-manager"
 
 interface Achievement {
   id: string
@@ -286,6 +287,37 @@ export function FraudGamificationCenter() {
   }
 
   const loadUserProgress = () => {
+    // Try to load from new centralized XP system first
+    const centralizedData = getUserXPData()
+    
+    // If we have centralized data, use it
+    if (centralizedData && centralizedData.totalXP > 0) {
+      setUserProgress({
+        totalXP: centralizedData.totalXP,
+        currentStreak: centralizedData.currentStreak || 0,
+        longestStreak: centralizedData.longestStreak || 0,
+        gamesPlayed: centralizedData.gamesPlayed || 0,
+        perfectScores: centralizedData.perfectScores || 0,
+        fraudsDetected: centralizedData.fraudsDetected || 0,
+        lastPlayDate: centralizedData.lastPlayDate || '',
+        achievements: centralizedData.achievements || [],
+        level: centralizedData.level || 1
+      })
+      checkForNewAchievements({
+        totalXP: centralizedData.totalXP,
+        currentStreak: centralizedData.currentStreak || 0,
+        longestStreak: centralizedData.longestStreak || 0,
+        gamesPlayed: centralizedData.gamesPlayed || 0,
+        perfectScores: centralizedData.perfectScores || 0,
+        fraudsDetected: centralizedData.fraudsDetected || 0,
+        lastPlayDate: centralizedData.lastPlayDate || '',
+        achievements: centralizedData.achievements || [],
+        level: centralizedData.level || 1
+      })
+      return
+    }
+    
+    // Fallback to old system if no centralized data
     const saved = localStorage.getItem("paisabuddy-fraud-progress")
     if (saved) {
       const progress = JSON.parse(saved)

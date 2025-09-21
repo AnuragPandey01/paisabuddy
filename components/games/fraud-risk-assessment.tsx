@@ -26,6 +26,7 @@ import {
   Lock
 } from "lucide-react"
 import Link from "next/link"
+import { updateGameStats } from "@/lib/xp-manager"
 
 interface Question {
   id: string
@@ -300,13 +301,11 @@ export function FraudRiskAssessment() {
     setResult(assessmentResult)
     setShowResults(true)
 
-    // Save assessment to localStorage
-    const saved = localStorage.getItem("paisabuddy-fraud-progress")
-    const progress = saved ? JSON.parse(saved) : { totalXP: 0, assessmentsTaken: 0 }
-    progress.assessmentsTaken = (progress.assessmentsTaken || 0) + 1
-    progress.lastAssessment = new Date().toISOString()
-    progress.lastAssessmentScore = overallPercentage
-    localStorage.setItem("paisabuddy-fraud-progress", JSON.stringify(progress))
+    // Award XP and save assessment stats using centralized system
+    const xpEarned = Math.floor(overallPercentage * 2) // Convert percentage to XP (0-200 XP)
+    if (xpEarned > 0) {
+      updateGameStats({ assessmentsTaken: 1 }, xpEarned, 'fraud-risk-assessment')
+    }
   }
 
   const getRecommendations = (category: string, level: "low" | "medium" | "high"): string[] => {

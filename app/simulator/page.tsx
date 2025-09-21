@@ -164,20 +164,18 @@ export default function PaisabuddyApp() {
     }
   }, [showSearchResults])
 
-  // Function to refetch user holdings data
   const refetchUserHoldings = async () => {
     try {
-      console.log("Refetching user stock holdings data");
-      const resultList = await pb.collection('user_stocks_holding').getList(1, 50, {expand: "company_id", requestKey: null});
-      console.log("Refetched user stock holding records:", resultList.items);
+      const resultList = await pb.collection('user_stocks_holding').getFullList({expand: "company_id"});
       setStockData(resultList.items);
+      console.log("User stock holdings refetched:", resultList.items);
     } catch (error) {
       console.error("Error refetching user stock holding:", error);
     }
   }
 
   // Function to trigger refetch of stock data (call this after buying/selling stocks)
-  const triggerStockDataRefetch = () => {
+  function triggerStockDataRefetch() {
     console.log("triggerStockDataRefetch called, refetching holdings...");
     refetchUserHoldings();
   }
