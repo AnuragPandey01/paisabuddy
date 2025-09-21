@@ -170,36 +170,7 @@ const Sip = () => {
             </Accordion>
 
             {/* Minimal SIP Overview */}
-            <Card className="relative overflow-hidden p-4 lg:p-6">
-              {/* Subtle Background */}
-              <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent"></div>
-              
-              {/* Content */}
-              <div className="relative">
-                <div className="flex items-center justify-between">
-                  {/* Main Investment Amount */}
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <Wallet className="w-4 h-4 text-primary" />
-                      <span className="text-xs text-muted-foreground">Total Investment</span>
-                    </div>
-                    <h2 className="text-2xl lg:text-3xl font-bold text-foreground">
-                      ₹{activeSIPs.reduce((total: number, sip: any) => {
-                        return total + (sip.total_investment || 0);
-                      }, 0).toLocaleString()}
-                    </h2>
-                  </div>
-
-                  {/* Stats */}
-                  <div className="flex gap-6 text-right">
-                    <div>
-                      <p className="text-lg font-semibold text-foreground">{activeSIPs.length}</p>
-                      <p className="text-xs text-muted-foreground">Active</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Card>
+            
 
             {/* User's SIPs Grid Section */}
             <div className="space-y-4">
