@@ -59,6 +59,13 @@ export function StockGraph({
     price: currentPrice,
     quantity: 1
   })
+  const [showSellForm, setShowSellForm] = useState(false)
+  const [sellFormData, setSellFormData] = useState({
+    price: currentPrice,
+    quantity: 1,
+    maxQuantity: 0
+  })
+  const [userHolding, setUserHolding] = useState<any>(null)
 
   useEffect(() => {
     if (!showBuyForm) {
@@ -67,7 +74,32 @@ export function StockGraph({
         price: currentPrice
       }))
     }
-  }, [currentPrice, showBuyForm])
+    if (!showSellForm) {
+      setSellFormData(prev => ({
+        ...prev,
+        price: currentPrice
+      }))
+    }
+  }, [currentPrice, showBuyForm, showSellForm])
+
+  // Function to fetch user holdings for the current stock
+  const fetchUserHolding = async () => {
+    if (!companyId) return null
+    
+    try {
+      const existingRecords = await pb.collection('user_stocks_holding').getList(1, 1, {
+        filter: `user_id = "${pb.authStore.model?.id}" && company_id = "${companyId}"`
+      })
+      
+      if (existingRecords.items.length > 0) {
+        return existingRecords.items[0]
+      }
+      return null
+    } catch (error) {
+      console.error('Error fetching user holdings:', error)
+      return null
+    }
+  }
 
   const handleBuyClick = () => {
     setBuyFormData({
@@ -77,6 +109,24 @@ export function StockGraph({
     setShowBuyForm(true)
   }
 
+  const handleSellClick = async () => {
+    // First check if user has any holdings of this stock
+    const holding = await fetchUserHolding()
+    
+    if (!holding || holding.quantity <= 0) {
+      alert('You do not own any shares of this stock to sell')
+      return
+    }
+    
+    setUserHolding(holding)
+    setSellFormData({
+      price: currentPrice,
+      quantity: 1,
+      maxQuantity: holding.quantity
+    })
+    setShowSellForm(true)
+  }
+
   const handleBuyFormChange = (field: string, value: string | number) => {
     setBuyFormData(prev => ({
       ...prev,
@@ -84,8 +134,82 @@ export function StockGraph({
     }))
   }
 
-  const handleBuySubmit = async (e: React.FormEvent) => {
+  const handleSellFormChange = (field: string, value: string | number) => {
+    setSellFormData(prev => ({
+      ...prev,
+      [field]: value
+    }))
+  }
+
+  const handleSellSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    
+    // Form validation
+    if (sellFormData.quantity <= 0) {
+      alert('Please enter a valid quantity greater than 0')
+      return
+    }
+    
+    if (sellFormData.quantity > sellFormData.maxQuantity) {
+      alert(`You can only sell up to ${sellFormData.maxQuantity} shares`)
+      return
+    }
+    
+    try {
+      if (!userHolding) {
+        alert('No holdings found to sell')
+        return
+      }
+      
+      const newQuantity = userHolding.quantity - sellFormData.quantity
+      
+      if (newQuantity === 0) {
+        // Delete the record if selling all shares
+        await pb.collection('user_stocks_holding').delete(userHolding.id)
+        console.log('Deleted holding record - sold all shares')
+      } else {
+        // Update the record with new quantity
+        const data = {
+          company_id: companyId || "RELATION_RECORD_ID",
+          buy_price: userHolding.buy_price, // Keep original buy price
+          sell_price: sellFormData.price, // Record sell price for this transaction
+          buy_date: userHolding.buy_date, // Keep original buy date
+          sell_date: new Date().toISOString(), // Set sell date
+          quantity: newQuantity, // Reduce quantity
+          user_id: pb.authStore.model?.id || "RELATION_RECORD_ID"
+        }
+        
+        await pb.collection('user_stocks_holding').update(userHolding.id, data)
+        console.log('Updated holding record - partial sell')
+      }
+      
+      console.log('Sell order processed successfully')
+      
+      setShowSellForm(false)
+      setSellFormData({
+        price: currentPrice,
+        quantity: 1,
+        maxQuantity: 0
+      })
+      setUserHolding(null)
+      
+      // Trigger holdings refresh in parent component
+      if (onHoldingsUpdate) {
+        onHoldingsUpdate()
+      }
+
+      // Trigger main page data refresh
+      if (onStockTransaction) {
+        onStockTransaction()
+      }
+      
+    } catch (error) {
+      console.error('Error processing sell order:', error)
+      alert('Error processing sell order. Please try again.')
+    }
+  }
+
+  const handleBuySubmit = async (e: React.FormEvent) => {
     
     // Form validation
     if (buyFormData.quantity <= 0) {
@@ -126,10 +250,6 @@ export function StockGraph({
         }
         
         const recordId = existingRecord.id;
-        console.log(`Updating existing record: ${recordId}`);
-        console.log(`Previous: ${existingQuantity} shares at ₹${existingBuyPrice.toFixed(2)} each`);
-        console.log(`Adding: ${buyFormData.quantity} shares at ₹${buyFormData.price.toFixed(2)} each`);
-        console.log(`New: ${newQuantity} shares at weighted avg ₹${weightedAverageBuyPrice.toFixed(2)} each`);
         
         record = await pb.collection('user_stocks_holding').update(recordId, data);
       } else {
@@ -330,7 +450,10 @@ export function StockGraph({
         >
           Buy
         </Button>
-        <Button className="bg-red-600 text-white hover:bg-red-700">
+        <Button 
+          className="bg-red-600 text-white hover:bg-red-700"
+          onClick={handleSellClick}
+        >
           Sell
         </Button>
       </div>
@@ -402,6 +525,104 @@ export function StockGraph({
                 variant="outline"
                 onClick={() => setShowBuyForm(false)}
                 className="border-green-300 text-green-700 hover:bg-green-50"
+              >
+                Cancel
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Sell Form Modal */}
+      {showSellForm && userHolding && (
+        <div className="mt-6 p-6 bg-gradient-to-r from-red-50 to-rose-50 border border-red-200 rounded-lg">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-semibold text-red-800">Sell {stockSymbol}</h3>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowSellForm(false)}
+              className="text-red-600 hover:text-red-800"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+          
+          <form onSubmit={handleSellSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="sell-price" className="text-sm font-medium text-red-700">
+                  Sell Price (₹)
+                </Label>
+                <Input
+                  id="sell-price"
+                  type="number"
+                  step="0.01"
+                  value={sellFormData.price}
+                  readOnly
+                  className="border-red-300 bg-gray-50 cursor-not-allowed"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="sell-quantity" className="text-sm font-medium text-red-700">
+                  Quantity (Max: {sellFormData.maxQuantity})
+                </Label>
+                <Input
+                  id="sell-quantity"
+                  type="number"
+                  min="1"
+                  max={sellFormData.maxQuantity}
+                  value={sellFormData.quantity}
+                  onChange={(e) => handleSellFormChange('quantity', parseInt(e.target.value) || 1)}
+                  className="border-red-300 focus:border-red-500 focus:ring-red-500"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-red-700">Available Shares</Label>
+                <div className="p-2 bg-red-100 rounded border border-red-200">
+                  <p className="text-sm font-semibold text-red-800">{userHolding.quantity} shares</p>
+                  <p className="text-xs text-red-600">Bought at ₹{userHolding.buy_price.toLocaleString("en-IN")}</p>
+                </div>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-white/50 p-4 rounded-lg">
+                <div className="flex justify-between items-center text-sm text-red-700">
+                  <span>Total Sale Amount:</span>
+                  <span className="font-semibold text-lg">
+                    ₹{(sellFormData.price * sellFormData.quantity).toLocaleString("en-IN")}
+                  </span>
+                </div>
+              </div>
+              
+              <div className="bg-white/50 p-4 rounded-lg">
+                <div className="flex justify-between items-center text-sm text-red-700">
+                  <span>P&L per Share:</span>
+                  <span className={`font-semibold text-lg ${
+                    (sellFormData.price - userHolding.buy_price) >= 0 ? 'text-green-600' : 'text-red-600'
+                  }`}>
+                    {(sellFormData.price - userHolding.buy_price) >= 0 ? '+' : ''}
+                    ₹{(sellFormData.price - userHolding.buy_price).toFixed(2)}
+                  </span>
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex gap-3 pt-2">
+              <Button
+                type="submit"
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+              >
+                Confirm Sell Order
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowSellForm(false)}
+                className="border-red-300 text-red-700 hover:bg-red-50"
               >
                 Cancel
               </Button>
