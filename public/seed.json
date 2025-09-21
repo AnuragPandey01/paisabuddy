@@ -56,40 +56,6 @@
       ]
     },
     {
-      "id": "emergency-fund",
-      "title": "Emergency Fund Planning",
-      "category": "basics",
-      "xp": 25,
-      "summary": "Build a safety net for unexpected expenses",
-      "duration": "12 min",
-      "slides": ["Why Emergency Funds Matter", "How Much to Save", "Where to Keep It", "Building Your Fund"],
-      "quiz": [
-        {
-          "q": "How many months of expenses should an emergency fund cover?",
-          "options": ["1-2 months", "3-6 months", "12 months", "2 years"],
-          "answer": 1,
-          "explanation": "Financial experts recommend 3-6 months of living expenses for most people"
-        }
-      ]
-    },
-    {
-      "id": "debt-management",
-      "title": "Debt Management",
-      "category": "basics",
-      "xp": 30,
-      "summary": "Strategies to pay off debt efficiently",
-      "duration": "15 min",
-      "slides": ["Types of Debt", "Debt Avalanche vs Snowball", "Credit Score Impact", "Staying Debt-Free"],
-      "quiz": [
-        {
-          "q": "Which debt repayment strategy focuses on highest interest rates first?",
-          "options": ["Debt Snowball", "Debt Avalanche", "Minimum Payments", "Debt Consolidation"],
-          "answer": 1,
-          "explanation": "Debt Avalanche method prioritizes paying off highest interest rate debts first to minimize total interest paid"
-        }
-      ]
-    },
-    {
       "id": "investing",
       "title": "Investment Fundamentals",
       "category": "investing",
@@ -120,57 +86,6 @@
           "options": ["High interest rates", "Large initial investment", "Time", "Frequent withdrawals"],
           "answer": 2,
           "explanation": "Time allows your earnings to generate their own earnings, creating exponential growth"
-        }
-      ]
-    },
-    {
-      "id": "mutual-funds",
-      "title": "Mutual Funds Explained",
-      "category": "investing",
-      "xp": 35,
-      "summary": "Diversified investing made simple",
-      "duration": "18 min",
-      "slides": ["What are Mutual Funds?", "Types of Funds", "SIP vs Lump Sum", "Choosing the Right Fund"],
-      "quiz": [
-        {
-          "q": "What is SIP in mutual funds?",
-          "options": ["Single Investment Plan", "Systematic Investment Plan", "Savings Investment Plan", "Special Investment Plan"],
-          "answer": 1,
-          "explanation": "SIP allows you to invest a fixed amount regularly, helping with rupee cost averaging"
-        }
-      ]
-    },
-    {
-      "id": "stock-market",
-      "title": "Stock Market Basics",
-      "category": "investing",
-      "xp": 40,
-      "summary": "Understanding equities and market fundamentals",
-      "duration": "20 min",
-      "slides": ["How Stock Markets Work", "Bull vs Bear Markets", "Market Indices", "Reading Stock Charts"],
-      "quiz": [
-        {
-          "q": "What does a bull market indicate?",
-          "options": ["Falling stock prices", "Rising stock prices", "Stable prices", "High volatility"],
-          "answer": 1,
-          "explanation": "A bull market is characterized by rising stock prices and investor optimism"
-        }
-      ]
-    },
-    {
-      "id": "portfolio-diversification",
-      "title": "Portfolio Diversification",
-      "category": "investing",
-      "xp": 45,
-      "summary": "Spreading risk across different investments",
-      "duration": "22 min",
-      "slides": ["Why Diversify?", "Asset Allocation", "Sector Diversification", "Rebalancing"],
-      "quiz": [
-        {
-          "q": "What is the main benefit of diversification?",
-          "options": ["Higher returns", "Lower fees", "Risk reduction", "Tax benefits"],
-          "answer": 2,
-          "explanation": "Diversification helps reduce portfolio risk by spreading investments across different assets"
         }
       ]
     },
