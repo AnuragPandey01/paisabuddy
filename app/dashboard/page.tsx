@@ -73,7 +73,7 @@ export default function DashboardPage() {
       <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50">
         <SandboxHeader />
 
-        <div className="pt-20 pb-8 px-4 lg:px-6 xl:px-8">
+        <div className="pb-8 pt-8 px-4 lg:px-6 xl:px-8">
           <div className="max-w-7xl mx-auto">
             {/* Header */}
             <div className="mb-8 lg:mb-12">
