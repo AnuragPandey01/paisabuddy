@@ -19,7 +19,7 @@ export default function LandingPage() {
       <SandboxHeader />
 
       {/* Hero Section */}
-      <section className="pt-20 pb-16 px-4">
+      <section className="pt-20  px-4">
         <div className="max-w-6xl mx-auto text-center">
           <Badge
             variant="secondary"
@@ -73,6 +73,20 @@ export default function LandingPage() {
               <span>100% Safe Sandbox</span>
             </div>
           </div>
+
+          <Link href="/login" className="hover:cursor-pointer">
+            <Button
+              size="lg"
+              variant="outline"
+              className="w-80 mt-6 rounded-2xl border-2 border-paisabuddy-primary 
+                         text-paisabuddy-primary font-semibold px-8 py-4 text-lg
+                         hover:bg-paisabuddy-primary hover:text-white
+                         transition-all duration-300 ease-in-out shadow-paisabuddy 
+                         hover:shadow-lg bg-transparent"
+            >
+              Login to Continue
+            </Button>
+          </Link>
         </div>
       </section>
 
