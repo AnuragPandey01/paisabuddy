@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, LabelList, XAxis } from "recharts";
 import PrivateRoute from "@/components/PrivateRoutes";
+import pb from "@/lib/pb";
 
 export default function DashboardPage() {
   const [seedData, setSeedData] = useState<SeedData | null>(null);
@@ -77,7 +78,11 @@ export default function DashboardPage() {
             {/* Header */}
             <div className="mb-8 lg:mb-12">
               <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-2">
-                Welcome back, {seedData.user.name}!
+                Welcome Back,{" "}
+                {pb.authStore.model?.name
+                  ?.toLowerCase()
+                  .replace(/\b\w/g, (l: string) => l.toUpperCase())}
+                !
               </h1>
               <p className="text-gray-600 lg:text-lg">
                 Here's your financial learning progress
