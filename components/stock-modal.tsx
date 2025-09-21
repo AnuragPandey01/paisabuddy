@@ -218,81 +218,6 @@ export function StockModal({ stock, isOpen, onClose, companyHistory = [], compan
   console.log("Selected timeframe:", selectedTimeframe)
   console.log("Current price data:", currentPriceData.slice(0, 3)) // Show first 3 entries
 
-  const handleBuy = async () => {
-    if (!stock || !companyId) return;
-    
-    try {
-      // Implement buy logic
-      console.log("Buying stock:", stock.symbol);
-      
-      // For now, buying 1 share - you can enhance this with quantity input
-      const buyData = {
-        user_id: "rlzmyhfuxiv279l", // Replace with actual user ID
-        company_id: companyId,
-        quantity: 1,
-        buy_price: stock.price,
-        buy_date: new Date().toISOString(),
-        sell_price: 0,
-        sell_date: ""
-      };
-
-      await pb.collection('user_stocks_holding').create(buyData);
-      
-      console.log("Stock purchased successfully!");
-      
-      // Call the callback to trigger data refetch
-      if (onStockTransaction) {
-        onStockTransaction();
-      }
-      
-      onClose();
-    } catch (error) {
-      console.error("Error buying stock:", error);
-    }
-  }
-
-  const handleSell = async () => {
-    if (!stock || !companyId) return;
-    
-    try {
-      // Implement sell logic
-      console.log("Selling stock:", stock.symbol);
-      
-      // Find user's holdings for this stock
-      const holdings = await pb.collection('user_stocks_holding').getList(1, 50, {
-        filter: `company_id = "${companyId}" && user_id = "rlzmyhfuxiv279l" && sell_date = ""`,
-      });
-
-      if (holdings.items.length > 0) {
-        // Sell the first available holding (you can enhance this logic)
-        const holdingToSell = holdings.items[0];
-        
-        await pb.collection('user_stocks_holding').update(holdingToSell.id, {
-          sell_price: stock.price,
-          sell_date: new Date().toISOString()
-        });
-        
-        console.log("Stock sold successfully!");
-        
-        // Call the callback to trigger data refetch
-        if (onStockTransaction) {
-          onStockTransaction();
-        }
-        
-        onClose();
-      } else {
-        console.log("No holdings found to sell");
-      }
-    } catch (error) {
-      console.error("Error selling stock:", error);
-    }
-  }
-
-  const handleAddToWatchlist = () => {
-    // Implement watchlist logic
-    console.log("Add to watchlist:", stock.symbol)
-  }
-
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -408,6 +333,7 @@ export function StockModal({ stock, isOpen, onClose, companyHistory = [], compan
               onTimeframeChange={setSelectedTimeframe}
               companyId={companyId}
               onHoldingsUpdate={refetchUserHoldings}
+              onStockTransaction={onStockTransaction}
             />
           )}
 

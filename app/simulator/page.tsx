@@ -77,7 +77,6 @@ export default function PaisabuddyApp() {
   const [showSearchResults, setShowSearchResults] = useState(false)
   const [selectedSearchIndex, setSelectedSearchIndex] = useState(-1)
   const [stockData, setStockData] = useState<any[]>([])
-  const [refetchTrigger, setRefetchTrigger] = useState(0) // Add trigger for refetching stock data
 
   // Debounced search function
   const debouncedSearch = async (query: string) => {
@@ -165,10 +164,22 @@ export default function PaisabuddyApp() {
     }
   }, [showSearchResults])
 
+  // Function to refetch user holdings data
+  const refetchUserHoldings = async () => {
+    try {
+      console.log("Refetching user stock holdings data");
+      const resultList = await pb.collection('user_stocks_holding').getList(1, 50, {expand: "company_id"});
+      console.log("Refetched user stock holding records:", resultList.items);
+      setStockData(resultList.items);
+    } catch (error) {
+      console.error("Error refetching user stock holding:", error);
+    }
+  }
+
   // Function to trigger refetch of stock data (call this after buying/selling stocks)
   const triggerStockDataRefetch = () => {
-    console.log("triggerStockDataRefetch called, current trigger:", refetchTrigger);
-    setRefetchTrigger(prev => prev + 1)
+    console.log("triggerStockDataRefetch called, refetching holdings...");
+    refetchUserHoldings();
   }
 
   // Function to fetch company history data
@@ -185,18 +196,10 @@ export default function PaisabuddyApp() {
     }
   }
 
+  // Initial load of user holdings data
   useEffect(() => {
-    async function getData() {
-      try {
-        console.log("Fetching stock data, refetchTrigger:", refetchTrigger);
-        const resultList = await pb.collection('user_stocks_holding').getList(1, 50, {expand: "company_id"});
-        console.log("Stock data fetched:", resultList.items);
-        setStockData(resultList.items);
-      } catch (error) {
-        console.error("Error fetching stock data:", error);
-      }
-    } getData()
-  },[refetchTrigger]) // Add refetchTrigger as dependency
+    refetchUserHoldings();
+  }, [])
 
   const handleStockClick = async (stockData: CompanyData) => {
     try {
