@@ -37,7 +37,7 @@ export default function ProfilePage() {
     async function fetchUserData() {
       try {
         // Replace 'RECORD_ID' with actual user ID logic
-        const record = await pb.collection('users').getOne(pb.authStore.model?.id || '')
+        const record = await pb.collection('users').getOne(pb.authStore.record?.id || '')
         setUser(record as UserData)
       } catch (error) {
         console.error('Error fetching user data:', error)
@@ -93,10 +93,6 @@ export default function ProfilePage() {
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold text-foreground">Profile</h1>
           <div className="flex gap-3">
-            <Button variant="outline" size="sm">
-              <Settings className="w-4 h-4 mr-2" />
-              Settings
-            </Button>
             <Button 
               variant="destructive" 
               size="sm"
@@ -117,7 +113,7 @@ export default function ProfilePage() {
                 <div className="flex flex-col items-center lg:items-start">
                   <Avatar className="w-32 h-32 lg:w-40 lg:h-40 mb-4">
                     <AvatarImage 
-                      src={user.avatar ? `/avatars/${user.avatar}` : undefined} 
+                      src={`https://paisabuddy.anuragpandey.codes/api/files/_pb_users_auth_/${user.id}/${user.avatar}`} 
                       alt={user.name}
                     />
                     <AvatarFallback className="text-2xl lg:text-3xl bg-primary text-primary-foreground">

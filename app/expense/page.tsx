@@ -1,20 +1,40 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Progress } from "@/components/ui/progress"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { SandboxHeader } from "@/components/sandbox-header"
-import { 
-  PlusCircle, 
-  TrendingDown, 
-  PieChart, 
+import { useState, useEffect, useCallback } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardFooter,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { SandboxHeader } from "@/components/sandbox-header";
+import {
+  IndianRupee,
+  PlusCircle,
+  TrendingDown,
+  PieChart,
   Calendar,
   Filter,
   Download,
@@ -25,7 +45,6 @@ import {
   CreditCard,
   Trophy,
   Star,
-  DollarSign,
   Home,
   PartyPopper,
   Gem,
@@ -37,183 +56,531 @@ import {
   Brain,
   Wand2,
   Flame,
-  Receipt
-} from "lucide-react"
-import { 
-  ChartConfig, 
-  ChartContainer, 
-  ChartTooltip, 
-  ChartTooltipContent 
-} from "@/components/ui/chart"
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis, Bar, BarChart, LabelList, Pie, PieChart as RechartsPieChart, Cell } from "recharts"
-import pb from "@/lib/pb"
+  Receipt,
+  Wifi,
+  WifiOff,
+  Cloud,
+  CloudOff,
+} from "lucide-react";
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Bar,
+  BarChart,
+  LabelList,
+  Pie,
+  PieChart as RechartsPieChart,
+  Cell,
+} from "recharts";
+import pb from "@/lib/pb";
 
 interface Expense {
-  id: string
-  amount: number
-  category: string
-  description: string
-  date: string
-  type: 'need' | 'want' | 'savings'
+  id: string;
+  amount: number;
+  category: string;
+  description: string;
+  date: string;
+  type: "need" | "want" | "savings";
+  isOffline?: boolean;
+  synced?: boolean;
 }
 
 interface Budget {
-  needs: number
-  wants: number
-  savings: number
+  needs: number;
+  wants: number;
+  savings: number;
+}
+
+interface OfflineData {
+  expenses: Expense[];
+  budget: Budget;
+  monthlyIncome: number;
+  totalXP: number;
+  achievements: string[];
+  currentStreak: number;
+  lastSync: string;
 }
 
 const EXPENSE_CATEGORIES = {
   need: [
-    'Rent/Mortgage',
-    'Groceries',
-    'Utilities',
-    'Transportation',
-    'Insurance',
-    'Healthcare',
-    'Phone',
-    'Internet'
+    "Rent/Mortgage",
+    "Groceries",
+    "Utilities",
+    "Transportation",
+    "Insurance",
+    "Healthcare",
+    "Phone",
+    "Internet",
   ],
   want: [
-    'Entertainment',
-    'Dining Out',
-    'Shopping',
-    'Hobbies',
-    'Subscriptions',
-    'Travel',
-    'Personal Care',
-    'Gifts'
+    "Entertainment",
+    "Dining Out",
+    "Shopping",
+    "Hobbies",
+    "Subscriptions",
+    "Travel",
+    "Personal Care",
+    "Gifts",
   ],
   savings: [
-    'Emergency Fund',
-    'Retirement',
-    'Investments',
-    'Goals Savings',
-    'Debt Payment'
-  ]
-}
+    "Emergency Fund",
+    "Retirement",
+    "Investments",
+    "Goals Savings",
+    "Debt Payment",
+  ],
+};
+
+// Local Storage Utilities
+const STORAGE_KEYS = {
+  OFFLINE_DATA: "expense_offline_data",
+  PENDING_SYNC: "expense_pending_sync",
+};
+
+const saveToLocalStorage = (data: OfflineData) => {
+  try {
+    localStorage.setItem(STORAGE_KEYS.OFFLINE_DATA, JSON.stringify(data));
+  } catch (error) {
+    console.error("Failed to save to localStorage:", error);
+  }
+};
+
+const loadFromLocalStorage = (): OfflineData | null => {
+  try {
+    const data = localStorage.getItem(STORAGE_KEYS.OFFLINE_DATA);
+    return data ? JSON.parse(data) : null;
+  } catch (error) {
+    console.error("Failed to load from localStorage:", error);
+    return null;
+  }
+};
+
+const savePendingSync = (expense: Expense) => {
+  try {
+    const pending = JSON.parse(
+      localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) || "[]"
+    );
+    pending.push(expense);
+    localStorage.setItem(STORAGE_KEYS.PENDING_SYNC, JSON.stringify(pending));
+  } catch (error) {
+    console.error("Failed to save pending sync:", error);
+  }
+};
+
+const getPendingSync = (): Expense[] => {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PENDING_SYNC) || "[]");
+  } catch (error) {
+    console.error("Failed to get pending sync:", error);
+    return [];
+  }
+};
+
+const clearPendingSync = () => {
+  try {
+    localStorage.removeItem(STORAGE_KEYS.PENDING_SYNC);
+  } catch (error) {
+    console.error("Failed to clear pending sync:", error);
+  }
+};
 
 export default function ExpensePage() {
-  const [expenses, setExpenses] = useState<Expense[]>([])
-  const [budget, setBudget] = useState<Budget>({ needs: 50000, wants: 30000, savings: 20000 })
-  const [monthlyIncome, setMonthlyIncome] = useState(100000)
-  const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false)
-  const [currentStreak, setCurrentStreak] = useState(7)
-  const [totalXP, setTotalXP] = useState(1250)
-  const [achievements, setAchievements] = useState(['Budget Tracker', 'Savings Hero'])
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [budget, setBudget] = useState<Budget>({
+    needs: 50000,
+    wants: 30000,
+    savings: 20000,
+  });
+  const [monthlyIncome, setMonthlyIncome] = useState(100000);
+  const [isAddExpenseOpen, setIsAddExpenseOpen] = useState(false);
+  const [currentStreak, setCurrentStreak] = useState(7);
+  const [totalXP, setTotalXP] = useState(1250);
+  const [achievements, setAchievements] = useState([
+    "Budget Tracker",
+    "Savings Hero",
+  ]);
+  const [isOnline, setIsOnline] = useState(true);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [pendingSyncCount, setPendingSyncCount] = useState(0);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
-  const calculateSpending = (type: 'need' | 'want' | 'savings') => {
+  const calculateSpending = (type: "need" | "want" | "savings") => {
     // Ensure expenses is an array before filtering
     if (!Array.isArray(expenses)) {
-      console.warn('Expenses is not an array:', expenses)
-      return 0
+      console.warn("Expenses is not an array:", expenses);
+      return 0;
     }
     return expenses
-      .filter(expense => expense.type === type)
-      .reduce((total, expense) => total + expense.amount, 0)
-  }
+      .filter((expense) => expense.type === type)
+      .reduce((total, expense) => total + expense.amount, 0);
+  };
 
-  const needsSpent = calculateSpending('need') || 0
-  const wantsSpent = calculateSpending('want') || 0 
-  const savingsSpent = calculateSpending('savings') || 0
+  const needsSpent = calculateSpending("need") || 0;
+  const wantsSpent = calculateSpending("want") || 0;
+  const savingsSpent = calculateSpending("savings") || 0;
 
-  const needsPercentage = (needsSpent / budget.needs) * 100
-  const wantsPercentage = (wantsSpent / budget.wants) * 100
-  const savingsPercentage = (savingsSpent / budget.savings) * 100
+  const needsPercentage = (needsSpent / budget.needs) * 100;
+  const wantsPercentage = (wantsSpent / budget.wants) * 100;
+  const savingsPercentage = (savingsSpent / budget.savings) * 100;
 
-  const addExpense  = async (newExpense: Omit<Expense, 'id'>) => {
+  // Sync function to upload pending expenses when online
+  const syncPendingExpenses = useCallback(async () => {
+    if (!isOnline || isSyncing) return;
+
+    const pendingExpenses = getPendingSync();
+    if (pendingExpenses.length === 0) return;
+
+    setIsSyncing(true);
+    setSyncError(null);
+
+    let successCount = 0;
+    let errorCount = 0;
+
     try {
-      const expenseData = {
-        data: {
-          amount: newExpense.amount,
-          category: newExpense.category,
-          description: newExpense.description,
-          date: newExpense.date,
-          type: newExpense.type,
-        },
-        user_id: pb.authStore.model?.id
+      for (const expense of pendingExpenses) {
+        try {
+          const expenseData = {
+            data: {
+              amount: expense.amount,
+              category: expense.category,
+              description: expense.description,
+              date: expense.date,
+              type: expense.type,
+            },
+            user_id: pb.authStore.model?.id,
+          };
+
+          const record = await pb.collection("expenses").create(expenseData);
+
+          // Update the expense with the new ID and mark as synced
+          setExpenses((prev) =>
+            prev.map((exp) =>
+              exp.id === expense.id
+                ? { ...exp, id: record.id, synced: true, isOffline: false }
+                : exp
+            )
+          );
+
+          successCount++;
+        } catch (error) {
+          console.error("Failed to sync expense:", error);
+          errorCount++;
+        }
       }
 
-      const record = await pb.collection('expenses').create(expenseData);
-      const expense: Expense = {
-        ...newExpense,
-        id: record.id
+      if (successCount > 0) {
+        // Remove successfully synced expenses from pending
+        const remainingPending = pendingExpenses.slice(successCount);
+        if (remainingPending.length > 0) {
+          localStorage.setItem(
+            STORAGE_KEYS.PENDING_SYNC,
+            JSON.stringify(remainingPending)
+          );
+        } else {
+          clearPendingSync();
+        }
+        setPendingSyncCount(remainingPending.length);
       }
-      
-      setExpenses([...expenses, expense])
-      setTotalXP(prev => prev + 10)
-      setIsAddExpenseOpen(false)
+
+      if (errorCount > 0) {
+        setSyncError(
+          `Failed to sync ${errorCount} expenses. They will be retried when you're back online.`
+        );
+        setTimeout(() => setSyncError(null), 5000); // Clear error after 5 seconds
+      }
     } catch (error) {
-      console.error('Failed to create expense:', error)
-      console.error('Error details:', JSON.stringify(error, null, 2))
+      console.error("Failed to sync expenses:", error);
+      setSyncError("Sync failed. Please check your connection and try again.");
+      setTimeout(() => setSyncError(null), 5000);
+    } finally {
+      setIsSyncing(false);
     }
-  }
+  }, [isOnline, isSyncing]);
 
+  const addExpense = async (newExpense: Omit<Expense, "id">) => {
+    const tempId = `temp_${Date.now()}_${Math.random()
+      .toString(36)
+      .substr(2, 9)}`;
+    const expense: Expense = {
+      ...newExpense,
+      id: tempId,
+      isOffline: !isOnline,
+      synced: isOnline,
+    };
+
+    // Always add to local state immediately
+    setExpenses((prev) => [...prev, expense]);
+    setTotalXP((prev) => prev + 10);
+    setIsAddExpenseOpen(false);
+
+    if (isOnline) {
+      try {
+        const expenseData = {
+          data: {
+            amount: newExpense.amount,
+            category: newExpense.category,
+            description: newExpense.description,
+            date: newExpense.date,
+            type: newExpense.type,
+          },
+          user_id: pb.authStore.model?.id,
+        };
+
+        const record = await pb.collection("expenses").create(expenseData);
+
+        // Update with real ID from server
+        setExpenses((prev) =>
+          prev.map((exp) =>
+            exp.id === tempId
+              ? { ...exp, id: record.id, synced: true, isOffline: false }
+              : exp
+          )
+        );
+      } catch (error) {
+        console.error("Failed to create expense online:", error);
+        // Mark as offline and add to pending sync
+        setExpenses((prev) =>
+          prev.map((exp) =>
+            exp.id === tempId ? { ...exp, isOffline: true, synced: false } : exp
+          )
+        );
+        savePendingSync(expense);
+        setPendingSyncCount((prev) => prev + 1);
+      }
+    } else {
+      // Offline mode - save to pending sync
+      savePendingSync(expense);
+      setPendingSyncCount((prev) => prev + 1);
+    }
+
+    // Save to local storage
+    saveToLocalStorage({
+      expenses: [...expenses, expense],
+      budget,
+      monthlyIncome,
+      totalXP: totalXP + 10,
+      achievements,
+      currentStreak,
+      lastSync: new Date().toISOString(),
+    });
+  };
+
+  // Online/Offline detection
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      syncPendingExpenses();
+    };
+
+    const handleOffline = () => {
+      setIsOnline(false);
+    };
+
+    // Check initial online status
+    setIsOnline(navigator.onLine);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, [syncPendingExpenses]);
+
+  // Load data on component mount
   useEffect(() => {
     async function getData() {
-      try {
-        const records = await pb.collection('expenses').getFullList();
-        // Map the records to match the Expense interface
-        const mappedExpenses: Expense[] = records.map(record => ({
-          id: record.id,
-          amount: record.data?.amount || record.amount,
-          category: record.data?.category || record.category,
-          description: record.data?.description || record.description,
-          date: record.data?.date || record.date,
-          type: record.data?.type || record.type
-        }))
-        setExpenses(mappedExpenses)
-        console.log('Fetched expenses:', mappedExpenses)
-      } catch (error) {
-        console.error('Failed to fetch expenses:', error)
-        setExpenses([]) // Ensure expenses is always an array
+      // First try to load from local storage
+      const localData = loadFromLocalStorage();
+      if (localData) {
+        setExpenses(localData.expenses);
+        setBudget(localData.budget);
+        setMonthlyIncome(localData.monthlyIncome);
+        setTotalXP(localData.totalXP);
+        setAchievements(localData.achievements);
+        setCurrentStreak(localData.currentStreak);
       }
+
+      // Then try to fetch from server if online
+      if (isOnline) {
+        try {
+          const records = await pb.collection("expenses").getFullList();
+          // Map the records to match the Expense interface
+          const mappedExpenses: Expense[] = records.map((record) => ({
+            id: record.id,
+            amount: record.data?.amount || record.amount,
+            category: record.data?.category || record.category,
+            description: record.data?.description || record.description,
+            date: record.data?.date || record.date,
+            type: record.data?.type || record.type,
+            synced: true,
+            isOffline: false,
+          }));
+
+          // Merge with local data, prioritizing server data
+          setExpenses((prev) => {
+            const serverIds = new Set(mappedExpenses.map((exp) => exp.id));
+            const localOnly = prev.filter((exp) => !serverIds.has(exp.id));
+            return [...mappedExpenses, ...localOnly];
+          });
+
+          // Update local storage with merged data
+          saveToLocalStorage({
+            expenses: [
+              ...mappedExpenses,
+              ...(localData?.expenses.filter(
+                (exp) =>
+                  !mappedExpenses.some((serverExp) => serverExp.id === exp.id)
+              ) || []),
+            ],
+            budget,
+            monthlyIncome,
+            totalXP,
+            achievements,
+            currentStreak,
+            lastSync: new Date().toISOString(),
+          });
+
+          console.log("Fetched expenses from server:", mappedExpenses);
+        } catch (error) {
+          console.error("Failed to fetch expenses from server:", error);
+          // Keep using local data if server fails
+        }
+      }
+
+      // Load pending sync count
+      setPendingSyncCount(getPendingSync().length);
     }
-    getData()
-  }, [])
+    getData();
+  }, [isOnline]);
+
+  // Auto-sync when coming back online
+  useEffect(() => {
+    if (isOnline && pendingSyncCount > 0) {
+      syncPendingExpenses();
+    }
+  }, [isOnline, pendingSyncCount, syncPendingExpenses]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50">
       <SandboxHeader />
-      
-      <main className="container mx-auto px-4 py-8 pt-20">
+
+      <main className="container mx-auto px-4 py-8 pt-8">
         <div className="max-w-7xl mx-auto space-y-8">
           {/* Header */}
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
             <div className="space-y-2">
               <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 flex items-center gap-3">
                 <div className="p-3 gradient-paisabuddy rounded-2xl text-white shadow-paisabuddy">
-                  <DollarSign className="h-8 w-8" />
+                  <IndianRupee className="h-8 w-8" />
                 </div>
                 <span>Expense Tracker</span>
               </h1>
               <p className="text-gray-600 text-lg max-w-2xl">
-                Master your finances with the proven 50/30/20 budgeting rule. Track spending, build habits, and achieve your financial goals.
+                Master your finances with the proven 50/30/20 budgeting rule.
+                Track spending, build habits, and achieve your financial goals.
               </p>
             </div>
-            
+
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-2 px-4 py-3 bg-white/80 backdrop-blur-sm rounded-xl shadow-paisabuddy border border-paisabuddy-primary/20">
                   <Star className="h-5 w-5 text-paisabuddy-primary" />
-                  <span className="text-sm font-semibold text-paisabuddy-primary">{totalXP} XP</span>
+                  <span className="text-sm font-semibold text-paisabuddy-primary">
+                    {totalXP} XP
+                  </span>
                 </div>
+
+                {/* Online/Offline Status Indicator */}
+                <div
+                  className={`flex items-center gap-2 px-4 py-3 rounded-xl shadow-paisabuddy border ${
+                    isOnline
+                      ? "bg-white/80 border-paisabuddy-mint/20"
+                      : "bg-yellow-50/80 border-yellow-300/30"
+                  }`}
+                >
+                  {isOnline ? (
+                    <Wifi className="h-5 w-5 text-paisabuddy-mint" />
+                  ) : (
+                    <WifiOff className="h-5 w-5 text-yellow-600" />
+                  )}
+                  <span
+                    className={`text-sm font-semibold ${
+                      isOnline ? "text-paisabuddy-mint" : "text-yellow-600"
+                    }`}
+                  >
+                    {isOnline ? "Online" : "Offline"}
+                  </span>
+                </div>
+
+                {/* Pending Sync Indicator */}
+                {pendingSyncCount > 0 && (
+                  <div className="flex items-center gap-2 px-4 py-3 bg-orange-50/80 backdrop-blur-sm rounded-xl shadow-paisabuddy border border-orange-300/30">
+                    {isSyncing ? (
+                      <Cloud className="h-5 w-5 text-orange-600 animate-pulse" />
+                    ) : (
+                      <CloudOff className="h-5 w-5 text-orange-600" />
+                    )}
+                    <span className="text-sm font-semibold text-orange-600">
+                      {isSyncing ? "Syncing..." : `${pendingSyncCount} pending`}
+                    </span>
+                  </div>
+                )}
+
+                {/* Sync Error Indicator */}
+                {syncError && (
+                  <div className="flex items-center gap-2 px-4 py-3 bg-red-50/80 backdrop-blur-sm rounded-xl shadow-paisabuddy border border-red-300/30">
+                    <AlertTriangle className="h-5 w-5 text-red-600" />
+                    <span className="text-sm font-semibold text-red-600">
+                      {syncError}
+                    </span>
+                  </div>
+                )}
               </div>
-              
-              <Dialog open={isAddExpenseOpen} onOpenChange={setIsAddExpenseOpen}>
-                <DialogTrigger asChild>
-                  <Button className="gradient-paisabuddy text-white shadow-paisabuddy hover:shadow-lg transition-all duration-300 rounded-xl px-6 py-3 text-base font-medium">
-                    <PlusCircle className="h-5 w-5 mr-2" />
-                    Add Expense
+
+              <div className="flex items-center gap-3">
+                {/* Manual Sync Button */}
+                {isOnline && pendingSyncCount > 0 && !isSyncing && (
+                  <Button
+                    onClick={syncPendingExpenses}
+                    variant="outline"
+                    className="border-orange-300 text-orange-600 hover:bg-orange-50 rounded-xl px-4 py-3"
+                  >
+                    <Cloud className="h-4 w-4 mr-2" />
+                    Sync Now
                   </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-md rounded-2xl">
-                  <DialogHeader>
-                    <DialogTitle className="text-xl font-semibold text-gray-900">Add New Expense</DialogTitle>
-                  </DialogHeader>
-                  <AddExpenseForm onAddExpense={addExpense} />
-                </DialogContent>
-              </Dialog>
+                )}
+
+                <Dialog
+                  open={isAddExpenseOpen}
+                  onOpenChange={setIsAddExpenseOpen}
+                >
+                  <DialogTrigger asChild>
+                    <Button className="gradient-paisabuddy text-white shadow-paisabuddy hover:shadow-lg transition-all duration-300 rounded-xl px-6 py-3 text-base font-medium">
+                      <PlusCircle className="h-5 w-5 mr-2" />
+                      Add Expense
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-md rounded-2xl">
+                    <DialogHeader>
+                      <DialogTitle className="text-xl font-semibold text-gray-900">
+                        Add New Expense
+                      </DialogTitle>
+                    </DialogHeader>
+                    <AddExpenseForm onAddExpense={addExpense} />
+                  </DialogContent>
+                </Dialog>
+              </div>
             </div>
           </div>
 
@@ -249,8 +616,8 @@ export default function ExpensePage() {
           <div className="space-y-8">
             <Tabs defaultValue="overview" className="w-full">
               <TabsList className="grid w-full grid-cols-4 h-14 p-1 bg-white/80 backdrop-blur-sm rounded-2xl shadow-paisabuddy border border-paisabuddy-primary/10">
-                <TabsTrigger 
-                  value="overview" 
+                <TabsTrigger
+                  value="overview"
                   className="relative rounded-xl text-sm font-medium transition-all duration-300 data-[state=active]:bg-paisabuddy-primary data-[state=active]:text-white data-[state=active]:shadow-lg hover:bg-paisabuddy-lavender/30"
                 >
                   <span className="flex items-center gap-2">
@@ -258,7 +625,7 @@ export default function ExpensePage() {
                     <span className="hidden sm:inline">Overview</span>
                   </span>
                 </TabsTrigger>
-                <TabsTrigger 
+                <TabsTrigger
                   value="expenses"
                   className="relative rounded-xl text-sm font-medium transition-all duration-300 data-[state=active]:bg-paisabuddy-primary data-[state=active]:text-white data-[state=active]:shadow-lg hover:bg-paisabuddy-lavender/30"
                 >
@@ -267,7 +634,7 @@ export default function ExpensePage() {
                     <span className="hidden sm:inline">Expenses</span>
                   </span>
                 </TabsTrigger>
-                <TabsTrigger 
+                <TabsTrigger
                   value="analytics"
                   className="relative rounded-xl text-sm font-medium transition-all duration-300 data-[state=active]:bg-paisabuddy-primary data-[state=active]:text-white data-[state=active]:shadow-lg hover:bg-paisabuddy-lavender/30"
                 >
@@ -276,7 +643,7 @@ export default function ExpensePage() {
                     <span className="hidden sm:inline">Analytics</span>
                   </span>
                 </TabsTrigger>
-                <TabsTrigger 
+                <TabsTrigger
                   value="achievements"
                   className="relative rounded-xl text-sm font-medium transition-all duration-300 data-[state=active]:bg-paisabuddy-primary data-[state=active]:text-white data-[state=active]:shadow-lg hover:bg-paisabuddy-lavender/30"
                 >
@@ -291,7 +658,7 @@ export default function ExpensePage() {
                 <TabsContent value="overview" className="space-y-0 m-0">
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <RecentExpenses expenses={expenses.slice(0, 5)} />
-                    <QuickStats 
+                    <QuickStats
                       totalSpent={needsSpent + wantsSpent + savingsSpent}
                       monthlyIncome={monthlyIncome}
                       savingsRate={(savingsSpent / monthlyIncome) * 100}
@@ -304,7 +671,7 @@ export default function ExpensePage() {
                 </TabsContent>
 
                 <TabsContent value="analytics" className="space-y-0 m-0">
-                  <AnalyticsView 
+                  <AnalyticsView
                     expenses={expenses}
                     budget={budget}
                     monthlyIncome={monthlyIncome}
@@ -312,7 +679,7 @@ export default function ExpensePage() {
                 </TabsContent>
 
                 <TabsContent value="achievements" className="space-y-0 m-0">
-                  <AchievementsView 
+                  <AchievementsView
                     achievements={achievements}
                     currentStreak={currentStreak}
                     totalXP={totalXP}
@@ -324,45 +691,56 @@ export default function ExpensePage() {
         </div>
       </main>
     </div>
-  )
+  );
 }
 
 // Budget Card Component
 interface BudgetCardProps {
-  title: string
-  spent: number
-  budget: number
-  percentage: number
-  icon: React.ReactNode
-  type: string
+  title: string;
+  spent: number;
+  budget: number;
+  percentage: number;
+  icon: React.ReactNode;
+  type: string;
 }
 
-function BudgetCard({ title, spent, budget, percentage, icon, type }: BudgetCardProps) {
-  const status = getBudgetStatus(percentage)
-  
+function BudgetCard({
+  title,
+  spent,
+  budget,
+  percentage,
+  icon,
+  type,
+}: BudgetCardProps) {
+  const status = getBudgetStatus(percentage);
+
   const getCardColor = () => {
-    if (type === 'needs') return 'text-paisabuddy-primary'
-    if (type === 'wants') return 'text-paisabuddy-mint'
-    return 'text-paisabuddy-rose'
-  }
-  
+    if (type === "needs") return "text-paisabuddy-primary";
+    if (type === "wants") return "text-paisabuddy-mint";
+    return "text-paisabuddy-rose";
+  };
+
   const getBgColor = () => {
-    if (type === 'needs') return 'bg-paisabuddy-lavender/30'
-    if (type === 'wants') return 'bg-paisabuddy-mint/10'
-    return 'bg-paisabuddy-rose/10'
-  }
-  
+    if (type === "needs") return "bg-paisabuddy-lavender/30";
+    if (type === "wants") return "bg-paisabuddy-mint/10";
+    return "bg-paisabuddy-rose/10";
+  };
+
   const getIconBg = () => {
-    if (type === 'needs') return 'bg-paisabuddy-primary'
-    if (type === 'wants') return 'bg-paisabuddy-mint'
-    return 'bg-paisabuddy-rose'
-  }
-  
+    if (type === "needs") return "bg-paisabuddy-primary";
+    if (type === "wants") return "bg-paisabuddy-mint";
+    return "bg-paisabuddy-rose";
+  };
+
   return (
-    <Card className={`rounded-2xl border-0 shadow-paisabuddy hover:shadow-lg transition-all duration-200 ${getBgColor()} bg-white/80 backdrop-blur-sm`}>
+    <Card
+      className={`rounded-2xl border-0 shadow-paisabuddy hover:shadow-lg transition-all duration-200 ${getBgColor()} bg-white/80 backdrop-blur-sm`}
+    >
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-semibold text-gray-700">{title}</CardTitle>
+          <CardTitle className="text-sm font-semibold text-gray-700">
+            {title}
+          </CardTitle>
           <div className={`p-2 rounded-xl ${getIconBg()} text-white shadow-sm`}>
             {icon}
           </div>
@@ -371,24 +749,36 @@ function BudgetCard({ title, spent, budget, percentage, icon, type }: BudgetCard
       <CardContent>
         <div className="space-y-4">
           <div className="flex items-baseline justify-between">
-            <span className="text-3xl font-bold text-gray-900">₹{spent.toLocaleString()}</span>
-            <span className="text-sm text-gray-500 font-medium">/ ₹{budget.toLocaleString()}</span>
+            <span className="text-3xl font-bold text-gray-900">
+              ₹{spent.toLocaleString()}
+            </span>
+            <span className="text-sm text-gray-500 font-medium">
+              / ₹{budget.toLocaleString()}
+            </span>
           </div>
-          
+
           <div className="space-y-3">
             <div className="flex justify-between items-center text-sm">
-              <span className="text-gray-600 font-medium">{percentage.toFixed(1)}% used</span>
-              <Badge 
-                variant={percentage > 90 ? "destructive" : percentage > 75 ? "secondary" : "default"}
+              <span className="text-gray-600 font-medium">
+                {percentage.toFixed(1)}% used
+              </span>
+              <Badge
+                variant={
+                  percentage > 90
+                    ? "destructive"
+                    : percentage > 75
+                    ? "secondary"
+                    : "default"
+                }
                 className="shadow-sm"
               >
                 {status.status}
               </Badge>
             </div>
             <div className="relative">
-              <Progress 
-                value={Math.min(percentage, 100)} 
-                className="h-3 bg-white/50 shadow-inner" 
+              <Progress
+                value={Math.min(percentage, 100)}
+                className="h-3 bg-white/50 shadow-inner"
               />
               {percentage > 90 && (
                 <div className="absolute -top-1 -right-1">
@@ -400,42 +790,45 @@ function BudgetCard({ title, spent, budget, percentage, icon, type }: BudgetCard
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 // Add Expense Form Component
 interface AddExpenseFormProps {
-  onAddExpense: (expense: Omit<Expense, 'id'>) => void
+  onAddExpense: (expense: Omit<Expense, "id">) => void;
 }
 
 function AddExpenseForm({ onAddExpense }: AddExpenseFormProps) {
-  const [amount, setAmount] = useState('')
-  const [category, setCategory] = useState('')
-  const [description, setDescription] = useState('')
-  const [type, setType] = useState<'need' | 'want' | 'savings'>('need')
+  const [amount, setAmount] = useState("");
+  const [category, setCategory] = useState("");
+  const [description, setDescription] = useState("");
+  const [type, setType] = useState<"need" | "want" | "savings">("need");
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     if (amount && category && description) {
       onAddExpense({
         amount: parseFloat(amount),
         category,
         description,
-        date: new Date().toISOString().split('T')[0],
-        type
-      })
-      setAmount('')
-      setCategory('')
-      setDescription('')
-      setType('need')
+        date: new Date().toISOString().split("T")[0],
+        type,
+      });
+      setAmount("");
+      setCategory("");
+      setDescription("");
+      setType("need");
     }
-  }
+  };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-2">
       <div className="space-y-2">
-        <Label htmlFor="amount" className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <DollarSign className="h-4 w-4" />
+        <Label
+          htmlFor="amount"
+          className="text-sm font-semibold text-gray-700 flex items-center gap-2"
+        >
+          <IndianRupee className="h-4 w-4" />
           Amount (₹)
         </Label>
         <Input
@@ -448,13 +841,19 @@ function AddExpenseForm({ onAddExpense }: AddExpenseFormProps) {
           required
         />
       </div>
-      
+
       <div className="space-y-2">
-        <Label htmlFor="type" className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+        <Label
+          htmlFor="type"
+          className="text-sm font-semibold text-gray-700 flex items-center gap-2"
+        >
           <Filter className="h-4 w-4" />
           Type
         </Label>
-        <Select value={type} onValueChange={(value: 'need' | 'want' | 'savings') => setType(value)}>
+        <Select
+          value={type}
+          onValueChange={(value: "need" | "want" | "savings") => setType(value)}
+        >
           <SelectTrigger className="rounded-xl border-gray-200 focus:border-paisabuddy-primary focus:ring-paisabuddy-primary">
             <SelectValue placeholder="Select type" />
           </SelectTrigger>
@@ -482,7 +881,10 @@ function AddExpenseForm({ onAddExpense }: AddExpenseFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="category" className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+        <Label
+          htmlFor="category"
+          className="text-sm font-semibold text-gray-700 flex items-center gap-2"
+        >
           <Target className="h-4 w-4" />
           Category
         </Label>
@@ -492,14 +894,19 @@ function AddExpenseForm({ onAddExpense }: AddExpenseFormProps) {
           </SelectTrigger>
           <SelectContent className="rounded-xl">
             {EXPENSE_CATEGORIES[type].map((cat: string) => (
-              <SelectItem key={cat} value={cat} className="rounded-lg">{cat}</SelectItem>
+              <SelectItem key={cat} value={cat} className="rounded-lg">
+                {cat}
+              </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="description" className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+        <Label
+          htmlFor="description"
+          className="text-sm font-semibold text-gray-700 flex items-center gap-2"
+        >
           <Activity className="h-4 w-4" />
           Description
         </Label>
@@ -513,30 +920,32 @@ function AddExpenseForm({ onAddExpense }: AddExpenseFormProps) {
         />
       </div>
 
-      <Button 
-        type="submit" 
+      <Button
+        type="submit"
         className="w-full gradient-paisabuddy text-white rounded-xl shadow-paisabuddy hover:shadow-lg transition-all duration-200"
       >
         <PlusCircle className="w-4 h-4 mr-2" />
         Add Expense
       </Button>
     </form>
-  )
+  );
 }
 
 // Recent Expenses Component
 function RecentExpenses({ expenses }: { expenses: Expense[] }) {
   const getTypeIcon = (type: string) => {
-    if (type === 'need') return <Home className="h-5 w-5" />
-    if (type === 'want') return <PartyPopper className="h-5 w-5" />
-    return <Gem className="h-5 w-5" />
-  }
+    if (type === "need") return <Home className="h-5 w-5" />;
+    if (type === "want") return <PartyPopper className="h-5 w-5" />;
+    return <Gem className="h-5 w-5" />;
+  };
 
   const getTypeColor = (type: string) => {
-    if (type === 'need') return 'bg-paisabuddy-lavender/30 border-paisabuddy-primary/20'
-    if (type === 'want') return 'bg-paisabuddy-mint/10 border-paisabuddy-mint/30'
-    return 'bg-paisabuddy-rose/10 border-paisabuddy-rose/30'
-  }
+    if (type === "need")
+      return "bg-paisabuddy-lavender/30 border-paisabuddy-primary/20";
+    if (type === "want")
+      return "bg-paisabuddy-mint/10 border-paisabuddy-mint/30";
+    return "bg-paisabuddy-rose/10 border-paisabuddy-rose/30";
+  };
 
   return (
     <Card className="rounded-2xl border-0 shadow-paisabuddy bg-white/80 backdrop-blur-sm">
@@ -557,25 +966,47 @@ function RecentExpenses({ expenses }: { expenses: Expense[] }) {
             </div>
           ) : (
             expenses.map((expense) => (
-              <div 
-                key={expense.id} 
-                className={`flex items-center justify-between p-4 ${getTypeColor(expense.type)} rounded-xl border hover:shadow-sm transition-all duration-200`}
+              <div
+                key={expense.id}
+                className={`flex items-center justify-between p-4 ${getTypeColor(
+                  expense.type
+                )} rounded-xl border hover:shadow-sm transition-all duration-200`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="text-gray-600">{getTypeIcon(expense.type)}</div>
+                  <div className="text-gray-600">
+                    {getTypeIcon(expense.type)}
+                  </div>
                   <div>
-                    <p className="font-semibold text-gray-900">{expense.description}</p>
-                    <p className="text-sm text-gray-600">{expense.category} • {new Date(expense.date).toLocaleDateString()}</p>
+                    <p className="font-semibold text-gray-900">
+                      {expense.description}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                      {expense.category} •{" "}
+                      {new Date(expense.date).toLocaleDateString()}
+                    </p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-lg text-gray-900">₹{expense.amount.toLocaleString()}</p>
-                  <Badge 
-                    variant="outline" 
-                    className="text-xs bg-white/80 shadow-sm capitalize"
-                  >
-                    {expense.type}
-                  </Badge>
+                  <p className="font-bold text-lg text-gray-900">
+                    ₹{expense.amount.toLocaleString()}
+                  </p>
+                  <div className="flex items-center gap-2 justify-end">
+                    <Badge
+                      variant="outline"
+                      className="text-xs bg-white/80 shadow-sm capitalize"
+                    >
+                      {expense.type}
+                    </Badge>
+                    {expense.isOffline && !expense.synced && (
+                      <Badge
+                        variant="outline"
+                        className="text-xs bg-orange-100 text-orange-600 border-orange-300"
+                      >
+                        <CloudOff className="h-3 w-3 mr-1" />
+                        Offline
+                      </Badge>
+                    )}
+                  </div>
                 </div>
               </div>
             ))
@@ -583,17 +1014,21 @@ function RecentExpenses({ expenses }: { expenses: Expense[] }) {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 // Quick Stats Component
-function QuickStats({ totalSpent, monthlyIncome, savingsRate }: { 
-  totalSpent: number
-  monthlyIncome: number
-  savingsRate: number 
+function QuickStats({
+  totalSpent,
+  monthlyIncome,
+  savingsRate,
+}: {
+  totalSpent: number;
+  monthlyIncome: number;
+  savingsRate: number;
 }) {
-  const remainingBudget = monthlyIncome - totalSpent
-  const spentPercentage = (totalSpent / monthlyIncome) * 100
+  const remainingBudget = monthlyIncome - totalSpent;
+  const spentPercentage = (totalSpent / monthlyIncome) * 100;
 
   return (
     <Card className="rounded-2xl border-0 shadow-paisabuddy bg-white/80 backdrop-blur-sm">
@@ -612,49 +1047,63 @@ function QuickStats({ totalSpent, monthlyIncome, savingsRate }: {
               <TrendingDown className="h-5 w-5 text-paisabuddy-rose" />
               <span className="text-gray-700 font-medium">Total Spent</span>
             </div>
-            <span className="font-bold text-xl text-paisabuddy-rose">₹{totalSpent.toLocaleString()}</span>
+            <span className="font-bold text-xl text-paisabuddy-rose">
+              ₹{totalSpent.toLocaleString()}
+            </span>
           </div>
-          
+
           <div className="flex justify-between items-center p-3 bg-paisabuddy-mint/10 rounded-xl border border-paisabuddy-mint/20">
             <div className="flex items-center gap-2">
               <Wallet className="h-5 w-5 text-paisabuddy-mint" />
-              <span className="text-gray-700 font-medium">Remaining Budget</span>
+              <span className="text-gray-700 font-medium">
+                Remaining Budget
+              </span>
             </div>
             <span className="font-bold text-xl text-paisabuddy-mint">
               ₹{remainingBudget.toLocaleString()}
             </span>
           </div>
-          
+
           <div className="flex justify-between items-center p-3 bg-paisabuddy-lavender/30 rounded-xl border border-paisabuddy-primary/20">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-paisabuddy-primary" />
               <span className="text-gray-700 font-medium">Savings Rate</span>
             </div>
-            <span className="font-bold text-xl text-paisabuddy-primary">{savingsRate.toFixed(1)}%</span>
+            <span className="font-bold text-xl text-paisabuddy-primary">
+              {savingsRate.toFixed(1)}%
+            </span>
           </div>
-          
+
           <div className="pt-4 border-t border-gray-200">
-            <div className={`flex items-center justify-center gap-2 p-3 rounded-xl ${
-              spentPercentage > 90 
-                ? 'bg-paisabuddy-rose/10 text-paisabuddy-rose border border-paisabuddy-rose/20' 
-                : spentPercentage > 75
-                ? 'bg-yellow-50 text-yellow-600 border border-yellow-200'
-                : 'bg-paisabuddy-mint/10 text-paisabuddy-mint border border-paisabuddy-mint/20'
-            }`}>
+            <div
+              className={`flex items-center justify-center gap-2 p-3 rounded-xl ${
+                spentPercentage > 90
+                  ? "bg-paisabuddy-rose/10 text-paisabuddy-rose border border-paisabuddy-rose/20"
+                  : spentPercentage > 75
+                  ? "bg-yellow-50 text-yellow-600 border border-yellow-200"
+                  : "bg-paisabuddy-mint/10 text-paisabuddy-mint border border-paisabuddy-mint/20"
+              }`}
+            >
               {spentPercentage > 90 ? (
                 <>
                   <AlertTriangle className="h-5 w-5" />
-                  <span className="text-sm font-semibold">Budget Alert: Spending is high!</span>
+                  <span className="text-sm font-semibold">
+                    Budget Alert: Spending is high!
+                  </span>
                 </>
               ) : spentPercentage > 75 ? (
                 <>
                   <Target className="h-5 w-5" />
-                  <span className="text-sm font-semibold">Approaching budget limit</span>
+                  <span className="text-sm font-semibold">
+                    Approaching budget limit
+                  </span>
                 </>
               ) : (
                 <>
                   <CheckCircle className="h-5 w-5" />
-                  <span className="text-sm font-semibold">Great! You're on track with your budget!</span>
+                  <span className="text-sm font-semibold">
+                    Great! You're on track with your budget!
+                  </span>
                 </>
               )}
             </div>
@@ -662,22 +1111,24 @@ function QuickStats({ totalSpent, monthlyIncome, savingsRate }: {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 // Expenses List Component
 function ExpensesList({ expenses }: { expenses: Expense[] }) {
   const getTypeIcon = (type: string) => {
-    if (type === 'need') return <Home className="h-4 w-4" />
-    if (type === 'want') return <PartyPopper className="h-4 w-4" />
-    return <Gem className="h-4 w-4" />
-  }
+    if (type === "need") return <Home className="h-4 w-4" />;
+    if (type === "want") return <PartyPopper className="h-4 w-4" />;
+    return <Gem className="h-4 w-4" />;
+  };
 
   const getTypeColor = (type: string) => {
-    if (type === 'need') return 'bg-paisabuddy-lavender/30 border-paisabuddy-primary/20'
-    if (type === 'want') return 'bg-paisabuddy-mint/10 border-paisabuddy-mint/30'
-    return 'bg-paisabuddy-rose/10 border-paisabuddy-rose/30'
-  }
+    if (type === "need")
+      return "bg-paisabuddy-lavender/30 border-paisabuddy-primary/20";
+    if (type === "want")
+      return "bg-paisabuddy-mint/10 border-paisabuddy-mint/30";
+    return "bg-paisabuddy-rose/10 border-paisabuddy-rose/30";
+  };
 
   return (
     <Card className="rounded-2xl border-0 shadow-paisabuddy bg-white/80 backdrop-blur-sm">
@@ -696,36 +1147,60 @@ function ExpensesList({ expenses }: { expenses: Expense[] }) {
               <div className="flex justify-center mb-4">
                 <TrendingDown className="h-16 w-16 text-gray-300" />
               </div>
-              <h3 className="text-lg font-semibold mb-2">No expenses recorded yet</h3>
+              <h3 className="text-lg font-semibold mb-2">
+                No expenses recorded yet
+              </h3>
               <p>Start tracking your expenses to see them here!</p>
             </div>
           ) : (
             expenses.map((expense) => (
-              <div 
-                key={expense.id} 
-                className={`flex items-center justify-between p-5 ${getTypeColor(expense.type)} rounded-xl border hover:shadow-sm transition-all duration-200`}
+              <div
+                key={expense.id}
+                className={`flex items-center justify-between p-5 ${getTypeColor(
+                  expense.type
+                )} rounded-xl border hover:shadow-sm transition-all duration-200`}
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-4">
-                    <div className="text-gray-600">{getTypeIcon(expense.type)}</div>
+                    <div className="text-gray-600">
+                      {getTypeIcon(expense.type)}
+                    </div>
                     <div>
-                      <p className="font-semibold text-lg text-gray-900">{expense.description}</p>
-                      <p className="text-sm text-gray-600">{expense.category} • {new Date(expense.date).toLocaleDateString('en-IN', { 
-                        day: '2-digit', 
-                        month: 'short', 
-                        year: 'numeric' 
-                      })}</p>
+                      <p className="font-semibold text-lg text-gray-900">
+                        {expense.description}
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        {expense.category} •{" "}
+                        {new Date(expense.date).toLocaleDateString("en-IN", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })}
+                      </p>
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-xl text-gray-900">₹{expense.amount.toLocaleString()}</p>
-                  <Badge 
-                    variant="outline" 
-                    className="bg-white/80 shadow-sm capitalize font-medium"
-                  >
-                    {expense.type}
-                  </Badge>
+                  <p className="font-bold text-xl text-gray-900">
+                    ₹{expense.amount.toLocaleString()}
+                  </p>
+                  <div className="flex items-center gap-2 justify-end">
+                    <Badge
+                      variant="outline"
+                      className="bg-white/80 shadow-sm capitalize font-medium"
+                    >
+                      {expense.type}
+                    </Badge>
+                    {expense.isOffline && !expense.synced && (
+                      <Badge
+                        variant="outline"
+                        className="text-xs bg-orange-100 text-orange-600 border-orange-300"
+                      >
+                        <CloudOff className="h-3 w-3 mr-1" />
+                        Offline
+                      </Badge>
+                    )}
+                  </div>
                 </div>
               </div>
             ))
@@ -733,54 +1208,72 @@ function ExpensesList({ expenses }: { expenses: Expense[] }) {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 // Analytics View Component
-function AnalyticsView({ expenses, budget, monthlyIncome }: {
-  expenses: Expense[]
-  budget: Budget
-  monthlyIncome: number
+function AnalyticsView({
+  expenses,
+  budget,
+  monthlyIncome,
+}: {
+  expenses: Expense[];
+  budget: Budget;
+  monthlyIncome: number;
 }) {
   // Prepare data for spending by category chart
   const categoryData = expenses.reduce((acc, expense) => {
-    const existing = acc.find(item => item.category === expense.category)
+    const existing = acc.find((item) => item.category === expense.category);
     if (existing) {
-      existing.amount += expense.amount
+      existing.amount += expense.amount;
     } else {
-      acc.push({ category: expense.category, amount: expense.amount, type: expense.type })
+      acc.push({
+        category: expense.category,
+        amount: expense.amount,
+        type: expense.type,
+      });
     }
-    return acc
-  }, [] as Array<{ category: string; amount: number; type: string }>)
+    return acc;
+  }, [] as Array<{ category: string; amount: number; type: string }>);
 
   // Prepare data for spending by type (Pie Chart)
   const typeData = [
-    { 
-      name: 'Needs', 
-      value: expenses.filter(e => e.type === 'need').reduce((sum, e) => sum + e.amount, 0),
-      fill: 'var(--paisabuddy-primary)'
+    {
+      name: "Needs",
+      value: expenses
+        .filter((e) => e.type === "need")
+        .reduce((sum, e) => sum + e.amount, 0),
+      fill: "var(--paisabuddy-primary)",
     },
-    { 
-      name: 'Wants', 
-      value: expenses.filter(e => e.type === 'want').reduce((sum, e) => sum + e.amount, 0),
-      fill: 'var(--paisabuddy-mint)'
+    {
+      name: "Wants",
+      value: expenses
+        .filter((e) => e.type === "want")
+        .reduce((sum, e) => sum + e.amount, 0),
+      fill: "var(--paisabuddy-mint)",
     },
-    { 
-      name: 'Savings', 
-      value: expenses.filter(e => e.type === 'savings').reduce((sum, e) => sum + e.amount, 0),
-      fill: 'var(--paisabuddy-rose)'
-    }
-  ].filter(item => item.value > 0)
+    {
+      name: "Savings",
+      value: expenses
+        .filter((e) => e.type === "savings")
+        .reduce((sum, e) => sum + e.amount, 0),
+      fill: "var(--paisabuddy-rose)",
+    },
+  ].filter((item) => item.value > 0);
 
   // Prepare monthly trend data (last 6 months)
   const monthlyData = [
     { month: "July", amount: 0, budget: monthlyIncome },
     { month: "August", amount: 0, budget: monthlyIncome },
-    { month: "September", amount: expenses.reduce((sum, e) => sum + e.amount, 0), budget: monthlyIncome },
+    {
+      month: "September",
+      amount: expenses.reduce((sum, e) => sum + e.amount, 0),
+      budget: monthlyIncome,
+    },
     { month: "October", amount: 0, budget: monthlyIncome },
     { month: "November", amount: 0, budget: monthlyIncome },
-    { month: "December", amount: 0, budget: monthlyIncome }
-  ]
+    { month: "December", amount: 0, budget: monthlyIncome },
+  ];
 
   const chartConfig = {
     amount: {
@@ -791,14 +1284,14 @@ function AnalyticsView({ expenses, budget, monthlyIncome }: {
       label: "Budget",
       color: "var(--paisabuddy-mint)",
     },
-  } satisfies ChartConfig
+  } satisfies ChartConfig;
 
   const categoryChartConfig = {
     amount: {
       label: "Amount",
       color: "var(--paisabuddy-primary)",
     },
-  } satisfies ChartConfig
+  } satisfies ChartConfig;
 
   const pieChartConfig = {
     needs: {
@@ -806,14 +1299,14 @@ function AnalyticsView({ expenses, budget, monthlyIncome }: {
       color: "var(--paisabuddy-primary)",
     },
     wants: {
-      label: "Wants", 
+      label: "Wants",
       color: "var(--paisabuddy-mint)",
     },
     savings: {
       label: "Savings",
       color: "var(--paisabuddy-rose)",
     },
-  } satisfies ChartConfig
+  } satisfies ChartConfig;
 
   return (
     <div className="space-y-8">
@@ -842,28 +1335,39 @@ function AnalyticsView({ expenses, budget, monthlyIncome }: {
                 bottom: 20,
               }}
             >
-              <CartesianGrid vertical={false} strokeDasharray="3 3" opacity={0.3} />
+              <CartesianGrid
+                vertical={false}
+                strokeDasharray="3 3"
+                opacity={0.3}
+              />
               <XAxis
                 dataKey="month"
                 tickLine={false}
                 axisLine={false}
                 tickMargin={12}
-                tick={{ fontSize: 12, fill: '#6B7280' }}
+                tick={{ fontSize: 12, fill: "#6B7280" }}
                 tickFormatter={(value) => value.slice(0, 3)}
               />
               <YAxis
                 tickLine={false}
                 axisLine={false}
                 tickMargin={12}
-                tick={{ fontSize: 12, fill: '#6B7280' }}
-                tickFormatter={(value: number) => `₹${(value / 1000).toFixed(0)}k`}
+                tick={{ fontSize: 12, fill: "#6B7280" }}
+                tickFormatter={(value: number) =>
+                  `₹${(value / 1000).toFixed(0)}k`
+                }
               />
               <ChartTooltip
                 cursor={{ strokeDasharray: "3 3" }}
-                content={<ChartTooltipContent 
-                  indicator="line" 
-                  formatter={(value) => [`₹${Number(value).toLocaleString()}`, 'Amount']}
-                />}
+                content={
+                  <ChartTooltipContent
+                    indicator="line"
+                    formatter={(value) => [
+                      `₹${Number(value).toLocaleString()}`,
+                      "Amount",
+                    ]}
+                  />
+                }
               />
               <Area
                 dataKey="amount"
@@ -873,7 +1377,12 @@ function AnalyticsView({ expenses, budget, monthlyIncome }: {
                 stroke="var(--color-amount)"
                 strokeWidth={3}
                 dot={{ r: 4, fill: "var(--color-amount)" }}
-                activeDot={{ r: 6, stroke: "var(--color-amount)", strokeWidth: 2, fill: "white" }}
+                activeDot={{
+                  r: 6,
+                  stroke: "var(--color-amount)",
+                  strokeWidth: 2,
+                  fill: "white",
+                }}
               />
             </AreaChart>
           </ChartContainer>
@@ -882,7 +1391,9 @@ function AnalyticsView({ expenses, budget, monthlyIncome }: {
           <div className="flex w-full items-center justify-between">
             <div className="flex items-center gap-2 text-sm">
               <div className="w-3 h-3 rounded-full bg-gradient-to-r from-paisabuddy-primary to-paisabuddy-mint"></div>
-              <span className="font-medium text-gray-700">Current spending pattern</span>
+              <span className="font-medium text-gray-700">
+                Current spending pattern
+              </span>
             </div>
             <div className="text-sm text-gray-500 flex items-center gap-1">
               <Calendar className="h-4 w-4" />
@@ -922,14 +1433,21 @@ function AnalyticsView({ expenses, budget, monthlyIncome }: {
                     tickLine={false}
                     tickMargin={10}
                     axisLine={false}
-                    tickFormatter={(value) => value.length > 8 ? value.slice(0, 8) + '...' : value}
+                    tickFormatter={(value) =>
+                      value.length > 8 ? value.slice(0, 8) + "..." : value
+                    }
                   />
                   <ChartTooltip
                     cursor={false}
-                    content={<ChartTooltipContent 
-                      hideLabel 
-                      formatter={(value) => [`₹${Number(value).toLocaleString()}`, 'Amount']}
-                    />}
+                    content={
+                      <ChartTooltipContent
+                        hideLabel
+                        formatter={(value) => [
+                          `₹${Number(value).toLocaleString()}`,
+                          "Amount",
+                        ]}
+                      />
+                    }
                   />
                   <Bar dataKey="amount" fill="var(--color-amount)" radius={8}>
                     <LabelList
@@ -937,7 +1455,9 @@ function AnalyticsView({ expenses, budget, monthlyIncome }: {
                       offset={12}
                       className="fill-foreground"
                       fontSize={12}
-                      formatter={(value: number) => `₹${value.toLocaleString()}`}
+                      formatter={(value: number) =>
+                        `₹${value.toLocaleString()}`
+                      }
                     />
                   </Bar>
                 </BarChart>
@@ -947,8 +1467,12 @@ function AnalyticsView({ expenses, budget, monthlyIncome }: {
                 <div className="flex justify-center mb-4">
                   <BarChart3 className="h-16 w-16 text-gray-300" />
                 </div>
-                <h3 className="text-lg font-semibold text-gray-700 mb-2">No Data Available</h3>
-                <p className="text-gray-500">Add some expenses to see category breakdown</p>
+                <h3 className="text-lg font-semibold text-gray-700 mb-2">
+                  No Data Available
+                </h3>
+                <p className="text-gray-500">
+                  Add some expenses to see category breakdown
+                </p>
               </div>
             )}
           </CardContent>
@@ -986,10 +1510,15 @@ function AnalyticsView({ expenses, budget, monthlyIncome }: {
                 <RechartsPieChart>
                   <ChartTooltip
                     cursor={false}
-                    content={<ChartTooltipContent 
-                      hideLabel 
-                      formatter={(value) => [`₹${Number(value).toLocaleString()}`, '']}
-                    />}
+                    content={
+                      <ChartTooltipContent
+                        hideLabel
+                        formatter={(value) => [
+                          `₹${Number(value).toLocaleString()}`,
+                          "",
+                        ]}
+                      />
+                    }
                   />
                   <Pie
                     data={typeData}
@@ -1016,8 +1545,12 @@ function AnalyticsView({ expenses, budget, monthlyIncome }: {
                 <div className="flex justify-center mb-4">
                   <PieChart className="h-16 w-16 text-gray-300" />
                 </div>
-                <h3 className="text-lg font-semibold text-gray-700 mb-2">No Data Available</h3>
-                <p className="text-gray-500">Add expenses to see distribution</p>
+                <h3 className="text-lg font-semibold text-gray-700 mb-2">
+                  No Data Available
+                </h3>
+                <p className="text-gray-500">
+                  Add expenses to see distribution
+                </p>
               </div>
             )}
           </CardContent>
@@ -1050,36 +1583,53 @@ function AnalyticsView({ expenses, budget, monthlyIncome }: {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { 
-                type: 'Needs', 
-                budgeted: budget.needs, 
-                spent: expenses.filter(e => e.type === 'need').reduce((sum, e) => sum + e.amount, 0),
-                color: 'paisabuddy-primary',
-                bgColor: 'paisabuddy-lavender/30'
+              {
+                type: "Needs",
+                budgeted: budget.needs,
+                spent: expenses
+                  .filter((e) => e.type === "need")
+                  .reduce((sum, e) => sum + e.amount, 0),
+                color: "paisabuddy-primary",
+                bgColor: "paisabuddy-lavender/30",
               },
-              { 
-                type: 'Wants', 
-                budgeted: budget.wants, 
-                spent: expenses.filter(e => e.type === 'want').reduce((sum, e) => sum + e.amount, 0),
-                color: 'paisabuddy-mint',
-                bgColor: 'paisabuddy-mint/10'
+              {
+                type: "Wants",
+                budgeted: budget.wants,
+                spent: expenses
+                  .filter((e) => e.type === "want")
+                  .reduce((sum, e) => sum + e.amount, 0),
+                color: "paisabuddy-mint",
+                bgColor: "paisabuddy-mint/10",
               },
-              { 
-                type: 'Savings', 
-                budgeted: budget.savings, 
-                spent: expenses.filter(e => e.type === 'savings').reduce((sum, e) => sum + e.amount, 0),
-                color: 'paisabuddy-rose',
-                bgColor: 'paisabuddy-rose/10'
-              }
+              {
+                type: "Savings",
+                budgeted: budget.savings,
+                spent: expenses
+                  .filter((e) => e.type === "savings")
+                  .reduce((sum, e) => sum + e.amount, 0),
+                color: "paisabuddy-rose",
+                bgColor: "paisabuddy-rose/10",
+              },
             ].map((item) => {
-              const percentage = (item.spent / item.budgeted) * 100
+              const percentage = (item.spent / item.budgeted) * 100;
               return (
-                <div key={item.type} className={`p-6 bg-${item.bgColor} rounded-xl border border-${item.color}/20`}>
+                <div
+                  key={item.type}
+                  className={`p-6 bg-${item.bgColor} rounded-xl border border-${item.color}/20`}
+                >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="font-semibold text-gray-900">{item.type}</h3>
-                      <Badge 
-                        variant={percentage > 100 ? "destructive" : percentage > 75 ? "secondary" : "default"}
+                      <h3 className="font-semibold text-gray-900">
+                        {item.type}
+                      </h3>
+                      <Badge
+                        variant={
+                          percentage > 100
+                            ? "destructive"
+                            : percentage > 75
+                            ? "secondary"
+                            : "default"
+                        }
                         className="shadow-sm"
                       >
                         {percentage.toFixed(1)}%
@@ -1088,43 +1638,90 @@ function AnalyticsView({ expenses, budget, monthlyIncome }: {
                     <div className="space-y-2">
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">Spent</span>
-                        <span className="font-medium">₹{item.spent.toLocaleString()}</span>
+                        <span className="font-medium">
+                          ₹{item.spent.toLocaleString()}
+                        </span>
                       </div>
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-600">Budget</span>
-                        <span className="font-medium">₹{item.budgeted.toLocaleString()}</span>
+                        <span className="font-medium">
+                          ₹{item.budgeted.toLocaleString()}
+                        </span>
                       </div>
-                      <Progress value={Math.min(percentage, 100)} className={`h-2 bg-white/50`} />
+                      <Progress
+                        value={Math.min(percentage, 100)}
+                        className={`h-2 bg-white/50`}
+                      />
                       <div className="flex justify-between text-xs text-gray-500">
                         <span>Remaining</span>
-                        <span>₹{Math.max(0, item.budgeted - item.spent).toLocaleString()}</span>
+                        <span>
+                          ₹
+                          {Math.max(
+                            0,
+                            item.budgeted - item.spent
+                          ).toLocaleString()}
+                        </span>
                       </div>
                     </div>
                   </div>
                 </div>
-              )
+              );
             })}
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
 
 // Achievements View Component
-function AchievementsView({ achievements, currentStreak, totalXP }: {
-  achievements: string[]
-  currentStreak: number
-  totalXP: number
+function AchievementsView({
+  achievements,
+  currentStreak,
+  totalXP,
+}: {
+  achievements: string[];
+  currentStreak: number;
+  totalXP: number;
 }) {
   const availableAchievements = [
-    { name: 'Budget Tracker', icon: <BarChart3 className="h-6 w-6" />, description: 'Track expenses for 7 days', unlocked: achievements.includes('Budget Tracker') },
-    { name: 'Savings Hero', icon: <Gem className="h-6 w-6" />, description: 'Save 20% of income', unlocked: achievements.includes('Savings Hero') },
-    { name: 'Expense Master', icon: <Target className="h-6 w-6" />, description: 'Add 50 expenses', unlocked: false },
-    { name: 'Budget Guru', icon: <Brain className="h-6 w-6" />, description: 'Stay under budget for 30 days', unlocked: false },
-    { name: 'Financial Wizard', icon: <Wand2 className="h-6 w-6" />, description: 'Complete all lessons', unlocked: false },
-    { name: 'Streak Champion', icon: <Flame className="h-6 w-6" />, description: 'Maintain 30-day streak', unlocked: false }
-  ]
+    {
+      name: "Budget Tracker",
+      icon: <BarChart3 className="h-6 w-6" />,
+      description: "Track expenses for 7 days",
+      unlocked: achievements.includes("Budget Tracker"),
+    },
+    {
+      name: "Savings Hero",
+      icon: <Gem className="h-6 w-6" />,
+      description: "Save 20% of income",
+      unlocked: achievements.includes("Savings Hero"),
+    },
+    {
+      name: "Expense Master",
+      icon: <Target className="h-6 w-6" />,
+      description: "Add 50 expenses",
+      unlocked: false,
+    },
+    {
+      name: "Budget Guru",
+      icon: <Brain className="h-6 w-6" />,
+      description: "Stay under budget for 30 days",
+      unlocked: false,
+    },
+    {
+      name: "Financial Wizard",
+      icon: <Wand2 className="h-6 w-6" />,
+      description: "Complete all lessons",
+      unlocked: false,
+    },
+    {
+      name: "Streak Champion",
+      icon: <Flame className="h-6 w-6" />,
+      description: "Maintain 30-day streak",
+      unlocked: false,
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -1140,22 +1737,40 @@ function AchievementsView({ achievements, currentStreak, totalXP }: {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {availableAchievements.map((achievement, index) => (
-              <div 
-                key={index} 
+              <div
+                key={index}
                 className={`flex items-center gap-4 p-4 rounded-xl border-2 transition-all duration-200 ${
-                  achievement.unlocked 
-                    ? 'bg-paisabuddy-lavender/30 border-paisabuddy-primary/30 shadow-paisabuddy' 
-                    : 'bg-gray-50 border-gray-200 opacity-60'
+                  achievement.unlocked
+                    ? "bg-paisabuddy-lavender/30 border-paisabuddy-primary/30 shadow-paisabuddy"
+                    : "bg-gray-50 border-gray-200 opacity-60"
                 }`}
               >
-                <div className={`text-paisabuddy-primary ${achievement.unlocked ? '' : 'grayscale opacity-50'}`}>
-                  {achievement.unlocked ? achievement.icon : <AlertTriangle className="h-6 w-6 text-gray-400" />}
+                <div
+                  className={`text-paisabuddy-primary ${
+                    achievement.unlocked ? "" : "grayscale opacity-50"
+                  }`}
+                >
+                  {achievement.unlocked ? (
+                    achievement.icon
+                  ) : (
+                    <AlertTriangle className="h-6 w-6 text-gray-400" />
+                  )}
                 </div>
                 <div>
-                  <div className={`font-semibold ${achievement.unlocked ? 'text-paisabuddy-primary' : 'text-gray-500'}`}>
+                  <div
+                    className={`font-semibold ${
+                      achievement.unlocked
+                        ? "text-paisabuddy-primary"
+                        : "text-gray-500"
+                    }`}
+                  >
                     {achievement.name}
                   </div>
-                  <div className={`text-sm ${achievement.unlocked ? 'text-gray-600' : 'text-gray-400'}`}>
+                  <div
+                    className={`text-sm ${
+                      achievement.unlocked ? "text-gray-600" : "text-gray-400"
+                    }`}
+                  >
                     {achievement.description}
                   </div>
                 </div>
@@ -1185,32 +1800,43 @@ function AchievementsView({ achievements, currentStreak, totalXP }: {
               <div className="flex justify-center mb-2">
                 <Star className="h-8 w-8 text-paisabuddy-primary" />
               </div>
-              <div className="text-3xl font-bold text-paisabuddy-primary">{totalXP}</div>
+              <div className="text-3xl font-bold text-paisabuddy-primary">
+                {totalXP}
+              </div>
               <div className="text-sm font-medium text-gray-600">Total XP</div>
             </div>
             <div className="text-center p-6 bg-paisabuddy-mint/10 border border-paisabuddy-mint/30 rounded-xl shadow-paisabuddy">
               <div className="flex justify-center mb-2">
                 <Flame className="h-8 w-8 text-paisabuddy-primary" />
               </div>
-              <div className="text-3xl font-bold text-paisabuddy-primary">{currentStreak}</div>
-              <div className="text-sm font-medium text-gray-600">Day Streak</div>
+              <div className="text-3xl font-bold text-paisabuddy-primary">
+                {currentStreak}
+              </div>
+              <div className="text-sm font-medium text-gray-600">
+                Day Streak
+              </div>
             </div>
             <div className="text-center p-6 bg-paisabuddy-rose/10 border border-paisabuddy-rose/30 rounded-xl shadow-paisabuddy">
               <div className="flex justify-center mb-2">
                 <Trophy className="h-8 w-8 text-paisabuddy-primary" />
               </div>
-              <div className="text-3xl font-bold text-paisabuddy-primary">{achievements.length}</div>
-              <div className="text-sm font-medium text-gray-600">Achievements</div>
+              <div className="text-3xl font-bold text-paisabuddy-primary">
+                {achievements.length}
+              </div>
+              <div className="text-sm font-medium text-gray-600">
+                Achievements
+              </div>
             </div>
           </div>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
 
 function getBudgetStatus(percentage: number) {
-  if (percentage <= 75) return { color: 'bg-paisabuddy-mint', status: 'On Track' }
-  if (percentage <= 90) return { color: 'bg-yellow-500', status: 'Warning' }
-  return { color: 'bg-paisabuddy-rose', status: 'Over Budget' }
+  if (percentage <= 75)
+    return { color: "bg-paisabuddy-mint", status: "On Track" };
+  if (percentage <= 90) return { color: "bg-yellow-500", status: "Warning" };
+  return { color: "bg-paisabuddy-rose", status: "Over Budget" };
 }

@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { StockItem } from "./stock-item"
 import { StockModal } from "./stock-modal"
 import { Filter, ArrowUpDown, TrendingUp, BarChart3 } from "lucide-react"
+import pb from "@/lib/pb"
 
 interface Stock {
   name: string
@@ -15,17 +16,31 @@ interface Stock {
   rating: number
 }
 
-const mockStocks: Stock[] = [
-  { name: "Reliance Industries", symbol: "RELIANCE", price: 2456.8, change: 3.2, category: "Large Cap", rating: 4 },
-  { name: "HDFC Bank", symbol: "HDFCBANK", price: 1678.45, change: -1.1, category: "Banking", rating: 5 },
-  { name: "Infosys", symbol: "INFY", price: 1834.2, change: 2.8, category: "IT", rating: 4 },
-  { name: "TCS", symbol: "TCS", price: 3567.9, change: 1.5, category: "IT", rating: 5 },
-  { name: "ITC", symbol: "ITC", price: 456.75, change: -0.8, category: "FMCG", rating: 3 },
-]
+interface StocksSimulatorProps {
+  data: any[]
+  onStockTransaction?: () => void
+}
 
-export function StocksSimulator() {
+export function StocksSimulator({ data, onStockTransaction }: StocksSimulatorProps) {
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
+
+  // Log data updates for debugging
+  useEffect(() => {
+    console.log("StocksSimulator received new data:", data);
+  }, [data])
+
+  // Process the holdings data to create stock objects for display
+  const processedStocks = data?.map((holding: any) => ({
+    name: holding.expand?.company_id?.company_name || 'Unknown Company',
+    symbol: holding.expand?.company_id?.symbol || 'N/A',
+    price: holding.buy_price || 0,
+    change: Math.random() * 10 - 5, // Random change for now
+    category: holding.expand?.company_id?.market_cap_category || 'unknown',
+    rating: 4,
+    quantity: holding.quantity,
+    totalValue: holding.quantity * holding.buy_price
+  })) || []
 
   const handleStockClick = (stock: Stock) => {
     setSelectedStock(stock)
@@ -36,6 +51,7 @@ export function StocksSimulator() {
     setIsModalOpen(false)
     setSelectedStock(null)
   }
+
   return (
     <div className="space-y-4 lg:space-y-6">
       {/* Header */}
@@ -63,26 +79,42 @@ export function StocksSimulator() {
 
       {/* Desktop Grid Layout */}
       <div className="hidden lg:grid lg:grid-cols-2 xl:grid-cols-3 gap-4">
-        {mockStocks.map((stock, index) => (
-          <StockItem 
-            key={index} 
-            stock={stock} 
-            layout="card" 
-            onStockClick={handleStockClick}
-          />
-        ))}
+        {processedStocks.length > 0 ? (
+          processedStocks.map((stock, index) => (
+            <StockItem 
+              key={`${stock.symbol}-${index}`} 
+              stock={stock} 
+              layout="card" 
+              onStockClick={handleStockClick}
+            />
+          ))
+        ) : (
+          <div className="col-span-full text-center py-8 text-muted-foreground">
+            <BarChart3 className="w-12 h-12 mx-auto mb-4 opacity-50" />
+            <p>No stocks in your portfolio</p>
+            <p className="text-sm">Buy some stocks to see them here</p>
+          </div>
+        )}
       </div>
 
       {/* Mobile List Layout */}
       <div className="lg:hidden space-y-3">
-        {mockStocks.map((stock, index) => (
-          <StockItem 
-            key={index} 
-            stock={stock} 
-            layout="list" 
-            onStockClick={handleStockClick}
-          />
-        ))}
+        {processedStocks.length > 0 ? (
+          processedStocks.map((stock, index) => (
+            <StockItem 
+              key={`${stock.symbol}-${index}`} 
+              stock={stock} 
+              layout="list" 
+              onStockClick={handleStockClick}
+            />
+          ))
+        ) : (
+          <div className="text-center py-8 text-muted-foreground">
+            <BarChart3 className="w-12 h-12 mx-auto mb-4 opacity-50" />
+            <p>No stocks in your portfolio</p>
+            <p className="text-sm">Buy some stocks to see them here</p>
+          </div>
+        )}
       </div>
 
       {/* View More Button - Desktop */}
@@ -98,6 +130,7 @@ export function StocksSimulator() {
         stock={selectedStock}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
+        onStockTransaction={onStockTransaction}
       />
     </div>
   )

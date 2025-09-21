@@ -6,12 +6,30 @@ import { Button } from "@/components/ui/button"
 import { TrendingUp, TrendingDown, Star, ShoppingCart } from "lucide-react"
 
 interface Stock {
-  name: string
-  symbol: string
-  price: number
-  change: number
-  category: string
-  rating: number
+  buy_date: string
+  buy_price: number
+  company_id: string
+  quantity: number
+  sell_date: string
+  sell_price: number
+  expand: {
+    company_id: {
+      company_name: string
+      symbol: string
+      market_cap_category: string
+      pe_ratio: number
+      dividend_yield_percent: number
+      isin_code: string
+      market_cap_inr_crore: number
+    }
+  }
+  // Legacy properties for backward compatibility
+  name?: string
+  symbol?: string
+  price?: number
+  change?: number
+  category?: string
+  rating?: number
 }
 
 interface StockItemProps {
@@ -24,6 +42,7 @@ export function StockItem({ stock, layout = "list", onStockClick }: StockItemPro
   const handleClick = () => {
     // onStockClick?.(stock)
   }
+
   if (layout === "card") {
     return (
       <Card 
@@ -35,31 +54,34 @@ export function StockItem({ stock, layout = "list", onStockClick }: StockItemPro
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-                <span className="font-bold text-lg">{stock.symbol.slice(0, 2)}</span>
+                <span className="font-bold text-lg">
+                  {stock.expand?.company_id?.symbol?.slice(0, 2) || stock.symbol?.slice(0, 2) || "??"}
+                </span>
               </div>
               <div>
-                <h3 className="font-bold text-lg">{stock.symbol}</h3>
-                <p className="text-sm text-muted-foreground">{stock.name}</p>
+                <h3 className="font-bold text-lg">
+                  {stock.expand?.company_id?.symbol || stock.symbol || "Unknown"}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {stock.expand?.company_id?.company_name || stock.name || "Unknown Company"}
+                </p>
               </div>
             </div>
-            <div className={`flex items-center gap-1 px-2 py-1 rounded-lg ${stock.change >= 0 ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-400" : "bg-red-50 text-red-600 dark:bg-red-950/20 dark:text-red-400"}`}>
-              {stock.change >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
-              <span className="font-semibold">
-                {stock.change >= 0 ? "+" : ""}
-                {stock.change}%
-              </span>
-            </div>
+            <Badge variant="outline" className="text-xs">
+              Holdings
+            </Badge>
           </div>
 
           {/* Price */}
           <div>
-            <p className="text-2xl font-bold">₹{stock.price.toLocaleString("en-IN")}</p>
+            <p className="text-2xl font-bold">₹{stock.buy_price?.toLocaleString("en-IN") || stock.price?.toLocaleString("en-IN") || "0"}</p>
+            <p className="text-sm text-muted-foreground">Qty: {stock.quantity || 0}</p>
           </div>
 
           {/* Category and Rating */}
           <div className="flex items-center justify-between">
             <Badge variant="outline" className="text-xs">
-              {stock.category}
+              {stock.expand?.company_id?.market_cap_category || stock.category || "Unknown"}
             </Badge>
             <div className="flex">
               {/* {[...Array(5)].map((_, i) => (
@@ -95,13 +117,17 @@ export function StockItem({ stock, layout = "list", onStockClick }: StockItemPro
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center">
-            <span className="font-bold text-sm">{stock.symbol.slice(0, 2)}</span>
+            <span className="font-bold text-sm">
+              {stock.expand?.company_id?.symbol?.slice(0, 2) || stock.symbol?.slice(0, 2) || "??"}
+            </span>
           </div>
           <div>
-            <h3 className="font-semibold text-sm">{stock.name}</h3>
+            <h3 className="font-semibold text-sm">
+              {stock.expand?.company_id?.company_name || stock.name || "Unknown Company"}
+            </h3>
             <div className="flex items-center gap-2">
               <Badge variant="outline" className="text-xs">
-                {stock.category}
+                {stock.expand?.company_id?.market_cap_category || stock.category || "Unknown"}
               </Badge>
               <div className="flex">
                 {[...Array(5)].map((_, i) => (
@@ -115,14 +141,9 @@ export function StockItem({ stock, layout = "list", onStockClick }: StockItemPro
           </div>
         </div>
         <div className="text-right">
-          <p className="font-semibold">₹{stock.price.toLocaleString("en-IN")}</p>
-          <div className={`flex items-center gap-1 text-sm ${stock.change >= 0 ? "text-success" : "text-destructive"}`}>
-            {stock.change >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-            <span>
-              {stock.change >= 0 ? "+" : ""}
-              {stock.change}%
-            </span>
-          </div>
+          <p className="font-semibold">₹{stock.buy_price?.toLocaleString("en-IN") || stock.price?.toLocaleString("en-IN") || "0"}</p>
+          <p className="text-xs text-muted-foreground">Qty: {stock.quantity || 0}</p>
+          {/* Remove change percentage since we don't have that data in holdings */}
         </div>
       </div>
     </Card>
