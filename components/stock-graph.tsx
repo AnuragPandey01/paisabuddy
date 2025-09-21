@@ -24,8 +24,8 @@ interface StockGraphProps {
   currentPrice: number
   priceChange: number
   priceData: StockPrice[]
-  timeframe?: "1D" | "1W" | "1M" | "3M" | "1Y"
-  onTimeframeChange?: (timeframe: "1D" | "1W" | "1M" | "3M" | "1Y") => void
+  timeframe?: "1W" | "1M" | "3M" | "1Y"
+  onTimeframeChange?: (timeframe: "1W" | "1M" | "3M" | "1Y") => void
 }
 
 const chartConfig = {
@@ -41,10 +41,10 @@ export function StockGraph({
   currentPrice,
   priceChange,
   priceData,
-  timeframe = "1D",
+  timeframe = "1W",
   onTimeframeChange,
 }: StockGraphProps) {
-  const timeframes = ["1D", "1W", "1M", "3M", "1Y"] as const
+  const timeframes = ["1W", "1M", "3M", "1Y"] as const
   const isPositive = priceChange >= 0
 
   // Calculate min and max for better chart scaling
@@ -145,18 +145,10 @@ export function StockGraph({
               tick={{ fontSize: 11, fill: '#6B7280' }}
               interval="preserveStartEnd"
               tickFormatter={(value) => {
-                // Format time based on timeframe
-                if (timeframe === "1D") {
-                  return new Date(value).toLocaleTimeString("en-IN", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })
-                } else {
-                  return new Date(value).toLocaleDateString("en-IN", {
+                return new Date(value).toLocaleDateString("en-IN", {
                     month: "short",
                     day: "numeric",
                   })
-                }
               }}
             />
             <YAxis
