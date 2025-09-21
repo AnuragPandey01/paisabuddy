@@ -151,7 +151,7 @@ export function StockModal({ stock, isOpen, onClose, companyHistory = [], compan
   useEffect(() => {
     async function getdata() {
       try {
-        const resultList = await pb.collection('user_stocks_holding').getList(1, 50, {});
+        const resultList = await pb.collection('user_stocks_holding').getList(1, 50, {requestKey: null});
         console.log("User stock holding records:", resultList)
         setUserHoldings(resultList.items)
         
@@ -180,7 +180,7 @@ export function StockModal({ stock, isOpen, onClose, companyHistory = [], compan
   // Function to refetch user holdings
   const refetchUserHoldings = async () => {
     try {
-      const resultList = await pb.collection('user_stocks_holding').getList(1, 50, {});
+      const resultList = await pb.collection('user_stocks_holding').getList(1, 50, {requestKey: null});
       console.log("Refetched user stock holding records:", resultList)
       setUserHoldings(resultList.items)
       

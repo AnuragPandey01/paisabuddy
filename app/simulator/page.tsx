@@ -168,7 +168,7 @@ export default function PaisabuddyApp() {
   const refetchUserHoldings = async () => {
     try {
       console.log("Refetching user stock holdings data");
-      const resultList = await pb.collection('user_stocks_holding').getList(1, 50, {expand: "company_id"});
+      const resultList = await pb.collection('user_stocks_holding').getList(1, 50, {expand: "company_id", requestKey: null});
       console.log("Refetched user stock holding records:", resultList.items);
       setStockData(resultList.items);
     } catch (error) {

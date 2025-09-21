@@ -118,12 +118,7 @@ export function StocksSimulator({ data, onStockTransaction }: StocksSimulatorPro
       </div>
 
       {/* View More Button - Desktop */}
-      <div className="hidden lg:flex justify-center pt-4">
-        <Button variant="outline" className="px-8">
-          <TrendingUp className="w-4 h-4 mr-2" />
-          View More Stocks
-        </Button>
-      </div>
+    
 
       {/* Stock Modal */}
       <StockModal

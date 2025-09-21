@@ -28,7 +28,7 @@ const Sip = () => {
     async function getData() {
       try {
         const records = await pb.collection('mutual_funds').getFullList();
-        const investmentRecords = await pb.collection('mutual_funds_investments').getFullList();
+        const investmentRecords = await pb.collection('mutual_funds_investments').getFullList({requestKey: null});
         
         console.log('Investment records response:', investmentRecords);
         if (investmentRecords && investmentRecords.length > 0) {
@@ -87,7 +87,7 @@ const Sip = () => {
       await pb.collection('mutual_funds_investments').create({data: newSIP, user_id: pb.authStore.model?.id});
       
       // Refresh the active SIPs list after successful creation
-      const updatedInvestmentRecords = await pb.collection('mutual_funds_investments').getFullList();
+      const updatedInvestmentRecords = await pb.collection('mutual_funds_investments').getFullList({requestKey: null});
       if (updatedInvestmentRecords && updatedInvestmentRecords.length > 0) {
         const activeSIPsData = updatedInvestmentRecords.map((record: any) => record.data);
         setActiveSIPs(activeSIPsData);
