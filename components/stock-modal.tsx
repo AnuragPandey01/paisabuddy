@@ -21,6 +21,8 @@ import {
   Info,
   Clock,
   Activity,
+  BookmarkPlus,
+  Bookmark,
 } from "lucide-react"
 import pb from "@/lib/pb"
 
@@ -70,6 +72,8 @@ export function StockModal({ stock, isOpen, onClose, companyHistory = [], compan
   const [marketStatus, setMarketStatus] = useState(getMarketStatus())
   const [userHoldings, setUserHoldings] = useState<any[]>([])
   const [currentHolding, setCurrentHolding] = useState<any | null>(null)
+  const [isInWatchlist, setIsInWatchlist] = useState(false)
+  const [watchlistLoading, setWatchlistLoading] = useState(false)
 
   // Transform company history to stock price format
   const transformHistoryToStockData = (history: CompanyHistory[]): Record<string, StockPrice[]> => {
@@ -174,7 +178,22 @@ export function StockModal({ stock, isOpen, onClose, companyHistory = [], compan
         console.error("Error fetching user stock holding:", error)
       }
     } 
+    
+    async function checkWatchlist() {
+      if (companyId && pb.authStore.model?.id) {
+        try {
+          const existingWatchlist = await pb.collection('stock_watchlist').getList(1, 1, {
+            filter: `user_id="${pb.authStore.model.id}" && company_id="${companyId}"`
+          });
+          setIsInWatchlist(existingWatchlist.items.length > 0);
+        } catch (error) {
+          console.error("Error checking watchlist:", error);
+        }
+      }
+    }
+    
     getdata()
+    checkWatchlist()
   }, [companyId])
 
   // Function to refetch user holdings
@@ -208,6 +227,43 @@ export function StockModal({ stock, isOpen, onClose, companyHistory = [], compan
     
     return () => clearInterval(interval)
   }, [])
+
+  // Handle watchlist toggle
+  const handleWatchlistToggle = async () => {
+    if (!companyId || !pb.authStore.model?.id) {
+      console.error("Missing companyId or user authentication");
+      return;
+    }
+
+    setWatchlistLoading(true);
+    try {
+      if (isInWatchlist) {
+        // Remove from watchlist
+        const existingWatchlist = await pb.collection('stock_watchlist').getList(1, 1, {
+          filter: `user_id="${pb.authStore.model.id}" && company_id="${companyId}"`
+        });
+        
+        if (existingWatchlist.items.length > 0) {
+          await pb.collection('stock_watchlist').delete(existingWatchlist.items[0].id);
+          setIsInWatchlist(false);
+          console.log("Removed from watchlist");
+        }
+      } else {
+        const data = {
+          "user_id": pb.authStore.model.id,
+          "company_id": companyId
+        };
+
+        const record = await pb.collection('stock_watchlist').create(data);
+        setIsInWatchlist(true);
+        console.log("Added to watchlist:", record);
+      }
+    } catch (error) {
+      console.error("Error toggling watchlist:", error);
+    } finally {
+      setWatchlistLoading(false);
+    }
+  };
 
   if (!stock) return null
 
@@ -369,6 +425,21 @@ export function StockModal({ stock, isOpen, onClose, companyHistory = [], compan
         </div>
 
         <DialogFooter className="flex-col sm:flex-row gap-2">
+          <Button 
+            variant={isInWatchlist ? "default" : "outline"} 
+            onClick={handleWatchlistToggle}
+            disabled={watchlistLoading || !pb.authStore.model?.id}
+            className="w-full sm:w-auto"
+          >
+            {watchlistLoading ? (
+              <Clock className="w-4 h-4 mr-2 animate-spin" />
+            ) : isInWatchlist ? (
+              <Bookmark className="w-4 h-4 mr-2" />
+            ) : (
+              <BookmarkPlus className="w-4 h-4 mr-2" />
+            )}
+            {isInWatchlist ? "In Watchlist" : "Add to Watchlist"}
+          </Button>
           <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">
             Close
           </Button>

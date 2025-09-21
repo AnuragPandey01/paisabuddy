@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { TrendingUp, TrendingDown, Trophy, BarChart3, Wallet, Target } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { TrendingUp, TrendingDown, Trophy, BarChart3, Wallet, Target, ArrowUp } from "lucide-react"
 
 interface PortfolioOverviewProps {
   portfolioValue: number
@@ -14,9 +15,13 @@ interface PortfolioOverviewProps {
 
 export function PortfolioOverview({ portfolioValue, dayChange, totalReturns, data }: PortfolioOverviewProps) {
   const [totalXP, setTotalXP] = useState<number>(0)
+  const [investmentLimit, setInvestmentLimit] = useState<number>(100000)
+  const [hasUpgraded, setHasUpgraded] = useState<boolean>(false)
 
   useEffect(() => {
     const xpData = localStorage.getItem('paisabuddy-xp-data')
+    const upgradeData = localStorage.getItem('paisabuddy-investment-upgrade')
+    
     if (xpData) {
       try {
         const parsedData = JSON.parse(xpData)
@@ -26,7 +31,33 @@ export function PortfolioOverview({ portfolioValue, dayChange, totalReturns, dat
         setTotalXP(0)
       }
     }
+    
+    if (upgradeData) {
+      try {
+        const parsedUpgrade = JSON.parse(upgradeData)
+        if (parsedUpgrade.hasUpgraded) {
+          setHasUpgraded(true)
+          setInvestmentLimit(200000)
+        }
+      } catch (error) {
+        console.error('Error parsing upgrade data from localStorage:', error)
+      }
+    }
   }, [])
+
+  const handleUpgradeLimit = () => {
+    if (totalXP > 100) {
+      setInvestmentLimit(200000)
+      setHasUpgraded(true)
+      
+      // Save upgrade status to localStorage
+      const upgradeData = {
+        hasUpgraded: true,
+        upgradeDate: new Date().toISOString()
+      }
+      localStorage.setItem('paisabuddy-investment-upgrade', JSON.stringify(upgradeData))
+    }
+  }
 
   const calculatePortfolioMetrics = () => {
     if (!data || data.length === 0) {
@@ -85,11 +116,24 @@ export function PortfolioOverview({ portfolioValue, dayChange, totalReturns, dat
           </div>
           <div className="text-right">
             <div className="text-lg font-semibold text-primary">
-              ₹{(100000 - metrics.currentValue).toLocaleString("en-IN")}
+              ₹{(investmentLimit - metrics.currentValue).toLocaleString("en-IN")}
             </div>
             <p className="text-sm text-muted-foreground">Remaining Funds</p>
           </div>
         </div>
+
+        {/* Upgrade Button */}
+        {totalXP > 100 && !hasUpgraded && (
+          <div className="mb-4">
+            <Button 
+              onClick={handleUpgradeLimit}
+              className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold px-6 py-2"
+            >
+              <ArrowUp className="w-4 h-4 mr-2" />
+              Upgrade Investment Limit to ₹2,00,000
+            </Button>
+          </div>
+        )}
 
         <div className="grid grid-cols-3 gap-6 pt-6 border-t border-border/50">
           <div className="flex items-center gap-3">
@@ -146,6 +190,20 @@ export function PortfolioOverview({ portfolioValue, dayChange, totalReturns, dat
             <p className="text-xs text-muted-foreground">Today</p>
           </div>
         </div>
+
+        {/* Upgrade Button - Mobile */}
+        {totalXP > 100 && !hasUpgraded && (
+          <div className="mb-4">
+            <Button 
+              onClick={handleUpgradeLimit}
+              className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold"
+              size="sm"
+            >
+              <ArrowUp className="w-4 h-4 mr-2" />
+              Upgrade to ₹2L Limit
+            </Button>
+          </div>
+        )}
 
         <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/50">
           <div>
