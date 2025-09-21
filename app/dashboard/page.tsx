@@ -1,13 +1,13 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { SandboxHeader } from "@/components/sandbox-header"
-import { getSeedData, type SeedData } from "@/lib/data"
-import Link from "next/link"
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { SandboxHeader } from "@/components/sandbox-header";
+import { getSeedData, type SeedData } from "@/lib/data";
+import Link from "next/link";
 import {
   TrendingUp,
   BookOpen,
@@ -19,20 +19,20 @@ import {
   ArrowDownRight,
   Play,
   Award,
-} from "lucide-react"
-import { 
-  ChartConfig, 
-  ChartContainer, 
-  ChartTooltip, 
-  ChartTooltipContent 
-} from "@/components/ui/chart"
-import { Bar, BarChart, CartesianGrid, LabelList, XAxis } from "recharts"
-import PrivateRoute from "@/components/PrivateRoutes"
+} from "lucide-react";
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis } from "recharts";
+import PrivateRoute from "@/components/PrivateRoutes";
 
 export default function DashboardPage() {
-  const [seedData, setSeedData] = useState<SeedData | null>(null)
-  const [portfolioValue, setPortfolioValue] = useState(100000)
-  const [portfolioChange, setPortfolioChange] = useState(2.5)
+  const [seedData, setSeedData] = useState<SeedData | null>(null);
+  const [portfolioValue, setPortfolioValue] = useState(100000);
+  const [portfolioChange, setPortfolioChange] = useState(2.5);
 
   // Portfolio performance data for chart
   const portfolioData = [
@@ -43,18 +43,18 @@ export default function DashboardPage() {
     { day: "Fri", value: 108000 },
     { day: "Sat", value: 101000 },
     { day: "Sun", value: 105000 },
-  ]
+  ];
 
   const chartConfig = {
     value: {
       label: "Portfolio Value",
       color: "var(--paisabuddy-primary)",
     },
-  } satisfies ChartConfig
+  } satisfies ChartConfig;
 
   useEffect(() => {
-    getSeedData().then(setSeedData)
-  }, [])
+    getSeedData().then(setSeedData);
+  }, []);
 
   if (!seedData) {
     return (
@@ -64,7 +64,7 @@ export default function DashboardPage() {
           <p className="text-paisabuddy-muted">Loading your dashboard...</p>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -76,8 +76,12 @@ export default function DashboardPage() {
           <div className="max-w-7xl mx-auto">
             {/* Header */}
             <div className="mb-8 lg:mb-12">
-              <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-2">Welcome back, {seedData.user.name}!</h1>
-              <p className="text-gray-600 lg:text-lg">Here's your financial learning progress</p>
+              <h1 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-2">
+                Welcome back, {seedData.user.name}!
+              </h1>
+              <p className="text-gray-600 lg:text-lg">
+                Here's your financial learning progress
+              </p>
             </div>
 
             {/* Main Grid */}
@@ -98,7 +102,11 @@ export default function DashboardPage() {
                         ₹{seedData.user.sandboxBalance.toLocaleString("en-IN")}
                       </div>
                       <div
-                        className={`flex items-center gap-1 text-sm lg:text-base ${portfolioChange >= 0 ? "text-paisabuddy-mint" : "text-paisabuddy-rose"}`}
+                        className={`flex items-center gap-1 text-sm lg:text-base ${
+                          portfolioChange >= 0
+                            ? "text-paisabuddy-mint"
+                            : "text-paisabuddy-rose"
+                        }`}
                       >
                         {portfolioChange >= 0 ? (
                           <ArrowUpRight className="w-4 h-4 lg:w-5 lg:h-5" />
@@ -110,7 +118,9 @@ export default function DashboardPage() {
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3 lg:gap-4">
                       <Link href="/simulator" className="flex-1">
-                        <Button className="w-full gradient-paisabuddy text-white rounded-xl lg:text-base lg:py-6">Start Trading</Button>
+                        <Button className="w-full gradient-paisabuddy text-white rounded-xl lg:text-base lg:py-6">
+                          Start Trading
+                        </Button>
                       </Link>
                       <Link href="/learn" className="flex-1">
                         <Button
@@ -135,22 +145,31 @@ export default function DashboardPage() {
                   <CardContent className="space-y-4 lg:space-y-6">
                     <div className="grid grid-cols-3 gap-4 lg:gap-6 mb-6">
                       <div className="text-center">
-                        <div className="text-2xl lg:text-3xl font-bold text-gray-900">₹{portfolioValue.toLocaleString("en-IN")}</div>
+                        <div className="text-2xl lg:text-3xl font-bold text-gray-900">
+                          ₹{portfolioValue.toLocaleString("en-IN")}
+                        </div>
                         <div className="text-sm text-gray-500">Total Value</div>
                       </div>
                       <div className="text-center">
-                        <div className="text-2xl lg:text-3xl font-bold text-paisabuddy-mint">+₹2,500</div>
+                        <div className="text-2xl lg:text-3xl font-bold text-paisabuddy-mint">
+                          +₹2,500
+                        </div>
                         <div className="text-sm text-gray-500">Today's P&L</div>
                       </div>
                       <div className="text-center">
-                        <div className="text-2xl lg:text-3xl font-bold text-paisabuddy-primary">5</div>
+                        <div className="text-2xl lg:text-3xl font-bold text-paisabuddy-primary">
+                          5
+                        </div>
                         <div className="text-sm text-gray-500">Holdings</div>
                       </div>
                     </div>
 
                     {/* Portfolio Performance Chart */}
                     <div className="bg-gradient-to-r from-paisabuddy-lavender/20 to-paisabuddy-primary/5 rounded-xl p-4">
-                      <ChartContainer config={chartConfig} className="h-40 w-full">
+                      <ChartContainer
+                        config={chartConfig}
+                        className="h-40 w-full"
+                      >
                         <BarChart
                           accessibilityLayer
                           data={portfolioData}
@@ -161,24 +180,33 @@ export default function DashboardPage() {
                             bottom: 20,
                           }}
                         >
-                          <CartesianGrid vertical={false} strokeDasharray="3 3" opacity={0.2} />
+                          <CartesianGrid
+                            vertical={false}
+                            strokeDasharray="3 3"
+                            opacity={0.2}
+                          />
                           <XAxis
                             dataKey="day"
                             tickLine={false}
                             tickMargin={12}
                             axisLine={false}
-                            tick={{ fontSize: 11, fill: '#6B7280' }}
+                            tick={{ fontSize: 11, fill: "#6B7280" }}
                           />
                           <ChartTooltip
-                            cursor={{ fill: 'rgba(139, 92, 246, 0.1)' }}
-                            content={<ChartTooltipContent 
-                              hideLabel 
-                              formatter={(value) => [`₹${Number(value).toLocaleString()}`, 'Portfolio Value']}
-                            />}
+                            cursor={{ fill: "rgba(139, 92, 246, 0.1)" }}
+                            content={
+                              <ChartTooltipContent
+                                hideLabel
+                                formatter={(value) => [
+                                  `₹${Number(value).toLocaleString()}`,
+                                  "Portfolio Value",
+                                ]}
+                              />
+                            }
                           />
-                          <Bar 
-                            dataKey="value" 
-                            fill="var(--color-value)" 
+                          <Bar
+                            dataKey="value"
+                            fill="var(--color-value)"
                             radius={6}
                             opacity={0.9}
                           >
@@ -187,20 +215,26 @@ export default function DashboardPage() {
                               offset={10}
                               className="fill-gray-600"
                               fontSize={10}
-                              formatter={(value: number) => `₹${(value / 1000).toFixed(0)}k`}
+                              formatter={(value: number) =>
+                                `₹${(value / 1000).toFixed(0)}k`
+                              }
                             />
                           </Bar>
                         </BarChart>
                       </ChartContainer>
                     </div>
-                    <div className="text-center mt-2 text-sm text-gray-500">Last 7 days performance</div>
+                    <div className="text-center mt-2 text-sm text-gray-500">
+                      Last 7 days performance
+                    </div>
                   </CardContent>
                 </Card>
 
                 {/* Quick Actions */}
                 <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
                   <CardHeader className="pb-4 lg:pb-6">
-                    <CardTitle className="text-lg lg:text-xl">Quick Actions</CardTitle>
+                    <CardTitle className="text-lg lg:text-xl">
+                      Quick Actions
+                    </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -210,7 +244,9 @@ export default function DashboardPage() {
                           className="w-full h-20 lg:h-24 flex-col gap-2 lg:gap-3 rounded-xl border-paisabuddy-primary/20 hover:bg-paisabuddy-lavender bg-transparent"
                         >
                           <TrendingUp className="w-5 h-5 lg:w-6 lg:h-6 text-paisabuddy-primary" />
-                          <span className="text-sm lg:text-base">Trade Stocks</span>
+                          <span className="text-sm lg:text-base">
+                            Trade Stocks
+                          </span>
                         </Button>
                       </Link>
                       <Link href="/learn">
@@ -237,7 +273,9 @@ export default function DashboardPage() {
                           className="w-full h-20 lg:h-24 flex-col gap-2 lg:gap-3 rounded-xl border-paisabuddy-rose/20 hover:bg-red-50 bg-transparent col-span-2 lg:col-span-1"
                         >
                           <Shield className="w-5 h-5 lg:w-6 lg:h-6 text-paisabuddy-rose" />
-                          <span className="text-sm lg:text-base">Fraud Test</span>
+                          <span className="text-sm lg:text-base">
+                            Fraud Test
+                          </span>
                         </Button>
                       </Link>
                     </div>
@@ -259,13 +297,20 @@ export default function DashboardPage() {
                     {seedData.missions.slice(0, 3).map((mission) => (
                       <div key={mission.id} className="space-y-2">
                         <div className="flex items-center justify-between">
-                          <h4 className="font-medium text-sm">{mission.title}</h4>
+                          <h4 className="font-medium text-sm">
+                            {mission.title}
+                          </h4>
                           <Badge variant="secondary" className="text-xs">
                             {mission.rewardXP} XP
                           </Badge>
                         </div>
-                        <p className="text-xs text-gray-600">{mission.description}</p>
-                        <Progress value={(mission.progress / mission.total) * 100} className="h-2" />
+                        <p className="text-xs text-gray-600">
+                          {mission.description}
+                        </p>
+                        <Progress
+                          value={(mission.progress / mission.total) * 100}
+                          className="h-2"
+                        />
                         <div className="text-xs text-gray-500">
                           {mission.progress}/{mission.total} completed
                         </div>
@@ -284,10 +329,16 @@ export default function DashboardPage() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="text-center">
-                      <div className="text-2xl font-bold text-paisabuddy-mint mb-1">Level 3</div>
-                      <div className="text-sm text-gray-600 mb-3">Financial Explorer</div>
+                      <div className="text-2xl font-bold text-paisabuddy-mint mb-1">
+                        Level 3
+                      </div>
+                      <div className="text-sm text-gray-600 mb-3">
+                        Financial Explorer
+                      </div>
                       <Progress value={65} className="h-2 mb-2" />
-                      <div className="text-xs text-gray-500">650/1000 XP to next level</div>
+                      <div className="text-xs text-gray-500">
+                        650/1000 XP to next level
+                      </div>
                     </div>
 
                     <div className="space-y-3">
@@ -298,11 +349,19 @@ export default function DashboardPage() {
                           className="flex items-center justify-between p-3 bg-paisabuddy-lavender/30 rounded-xl"
                         >
                           <div>
-                            <div className="font-medium text-sm">{lesson.title}</div>
-                            <div className="text-xs text-gray-600">{lesson.duration}</div>
+                            <div className="font-medium text-sm">
+                              {lesson.title}
+                            </div>
+                            <div className="text-xs text-gray-600">
+                              {lesson.duration}
+                            </div>
                           </div>
                           <Link href={`/learn/${lesson.id}`}>
-                            <Button size="sm" variant="ghost" className="text-paisabuddy-primary">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-paisabuddy-primary"
+                            >
                               <Play className="w-4 h-4" />
                             </Button>
                           </Link>
@@ -319,16 +378,27 @@ export default function DashboardPage() {
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {seedData.simStocks.slice(0, 3).map((stock) => (
-                      <div key={stock.symbol} className="flex items-center justify-between">
+                      <div
+                        key={stock.symbol}
+                        className="flex items-center justify-between"
+                      >
                         <div>
-                          <div className="font-medium text-sm">{stock.symbol}</div>
-                          <div className="text-xs text-gray-600">{stock.name}</div>
+                          <div className="font-medium text-sm">
+                            {stock.symbol}
+                          </div>
+                          <div className="text-xs text-gray-600">
+                            {stock.name}
+                          </div>
                         </div>
                         <div className="text-right">
-                          <div className="font-medium text-sm">₹{stock.price}</div>
+                          <div className="font-medium text-sm">
+                            ₹{stock.price}
+                          </div>
                           <div
                             className={`text-xs flex items-center gap-1 ${
-                              (stock.change || 0) >= 0 ? "text-paisabuddy-mint" : "text-paisabuddy-rose"
+                              (stock.change || 0) >= 0
+                                ? "text-paisabuddy-mint"
+                                : "text-paisabuddy-rose"
                             }`}
                           >
                             {(stock.change || 0) >= 0 ? (
@@ -349,5 +419,5 @@ export default function DashboardPage() {
         </div>
       </div>
     </PrivateRoute>
-  )
+  );
 }
