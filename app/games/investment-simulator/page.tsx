@@ -552,7 +552,7 @@ export default function InvestmentSimulatorPage() {
               </Button>
             </Link>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Investment Simulator</h1>
+              <h1 className="text-2xl font-bold text-gray-900">Stax</h1>
               <p className="text-gray-600">Build your wealth over 20 years in 10 minutes!</p>
             </div>
           </div>

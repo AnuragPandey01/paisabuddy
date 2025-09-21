@@ -440,10 +440,10 @@ export default function FraudPage() {
                           <div className="flex items-center justify-between text-sm">
                             <div className="flex items-center gap-4">
                               <div className="text-paisabuddy-mint">
-                                Reward: +₹{scenario.reward.toLocaleString("en-IN")}
+                                Reward: +{scenario.reward} XP
                               </div>
                               <div className="text-paisabuddy-rose">
-                                Risk: ₹{Math.abs(scenario.penalty).toLocaleString("en-IN")}
+                                Risk: -{Math.abs(scenario.penalty)} XP
                               </div>
                             </div>
                           </div>
