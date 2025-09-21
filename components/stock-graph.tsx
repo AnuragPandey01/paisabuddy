@@ -32,6 +32,7 @@ interface StockGraphProps {
   onTimeframeChange?: (timeframe: "1W" | "1M" | "3M" | "1Y") => void
   companyId?: string
   onHoldingsUpdate?: () => void
+  onStockTransaction?: () => void
 }
 
 const chartConfig = {
@@ -51,6 +52,7 @@ export function StockGraph({
   onTimeframeChange,
   companyId,
   onHoldingsUpdate,
+  onStockTransaction,
 }: StockGraphProps) {
   const [showBuyForm, setShowBuyForm] = useState(false)
   const [buyFormData, setBuyFormData] = useState({
@@ -157,6 +159,11 @@ export function StockGraph({
       // Trigger holdings refresh in parent component
       if (onHoldingsUpdate) {
         onHoldingsUpdate();
+      }
+
+      // Trigger main page data refresh
+      if (onStockTransaction) {
+        onStockTransaction();
       }
       
     } catch (error) {

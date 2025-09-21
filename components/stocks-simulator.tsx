@@ -25,6 +25,11 @@ export function StocksSimulator({ data, onStockTransaction }: StocksSimulatorPro
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
 
+  // Log data updates for debugging
+  useEffect(() => {
+    console.log("StocksSimulator received new data:", data);
+  }, [data])
+
   // Process the holdings data to create stock objects for display
   const processedStocks = data?.map((holding: any) => ({
     name: holding.expand?.company_id?.company_name || 'Unknown Company',
