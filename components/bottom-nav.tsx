@@ -2,22 +2,44 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Shield, GraduationCap, Gamepad2, IndianRupee, User } from "lucide-react";
+import {
+  Home,
+  Shield,
+  GraduationCap,
+  Gamepad2,
+  IndianRupee,
+  User,
+} from "lucide-react";
 
 export function BottomNav() {
   const pathname = usePathname();
-
-  // Debug: log the pathname to see what we're getting
-  console.log("Current pathname:", pathname);
 
   const navItems = [
     { href: "/dashboard", label: "Dashboard", icon: Home },
     { href: "/fraud", label: "Fraud", icon: Shield },
     { href: "/learn", label: "Learn", icon: GraduationCap },
-    { href: "/expense", label: "Expense", icon: IndianRupee  },
+    { href: "/expense", label: "Expense", icon: IndianRupee },
     { href: "/simulator", label: "Simulator", icon: Gamepad2 },
     { href: "/profile", label: "Profile", icon: User },
   ];
+
+  // Only show navigation on specific pages
+  const allowedPaths = [
+    "/dashboard",
+    "/fraud",
+    "/learn",
+    "/expense",
+    "/simulator",
+    "/profile",
+  ];
+  const shouldShowNav = allowedPaths.some(
+    (path) => pathname === path || pathname.startsWith(path + "/")
+  );
+
+  // Don't render if not on allowed pages
+  if (!shouldShowNav) {
+    return null;
+  }
 
   return (
     <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50">
@@ -25,15 +47,6 @@ export function BottomNav() {
         <div className="flex items-center space-x-1">
           {navItems.map(({ href, label, icon: Icon }) => {
             const isActive = (() => {
-              // For dashboard, check if we're on root or dashboard
-              if (href === "/dashboard") {
-                return (
-                  pathname === "/dashboard" ||
-                  pathname === "/" ||
-                  pathname === ""
-                );
-              }
-              // For other routes, check exact match or starts with
               return pathname === href || pathname.startsWith(href + "/");
             })();
 
