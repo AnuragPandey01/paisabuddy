@@ -23,16 +23,34 @@ const Sip = () => {
   const [isLoading, setIsLoading] = useState(false)
   const [sipSuggestions, setSipSuggestions] = useState([])
   const [activeSIPs, setActiveSIPs] = useState([])
+  const [refreshFlag, setRefreshFlag] = useState(false);
 
   useEffect(()=> {
     async function getData() {
       try {
-        const records = await pb.collection('mutual_funds').getFullList();
-        const investmentRecords = await pb.collection('mutual_funds_investments').getFullList({requestKey: null});
-        
-        console.log('Investment records response:', investmentRecords);
-        if (investmentRecords && investmentRecords.length > 0) {
-          const activeSIPsData = investmentRecords.map((record: any) => record.data);
+        const records = await pb.collection('mutual_funds').getFullList({requestKey: null});
+        const investmentRecords = await pb.collection('mutual_funds_investments').getList(1, 50, {expand: 'company_id'});
+        console.log('Raw investment records:', investmentRecords);
+        if (investmentRecords && investmentRecords.items.length > 0) {
+          const activeSIPsData = investmentRecords.items.map((record: any) => ({
+            id: record.id,
+            name: record.expand?.company_id?.company_name || `Unknown Company (${record.company_id})`,
+            amount: `₹${(record.buy_price * record.quantity).toLocaleString()}`,
+            frequency: 'Stock Holdings',
+            nextDate: 'N/A',
+            returns: record.sell_price > 0 ? 
+              `+${(((record.sell_price - record.buy_price) / record.buy_price) * 100).toFixed(1)}%` : 
+              '+0.0%',
+            status: record.sell_date ? 'sold' : 'active',
+            buy_price: record.buy_price,
+            quantity: record.quantity,
+            total_investment: record.buy_price * record.quantity,
+            symbol: record.expand?.company_id?.symbol || 'N/A',
+            market_cap_category: record.expand?.company_id?.market_cap_category || 'N/A'
+          }));
+
+          console.log('Fetched investment records:', activeSIPsData);
+
           setActiveSIPs(activeSIPsData);
         } else {
           console.log('No investment records found');
@@ -52,7 +70,7 @@ const Sip = () => {
       }
     } 
     getData()
-  }, [])
+  }, [refreshFlag])
 
   const filteredSuggestions = sipSuggestions.filter((sip: any) => 
     sip.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -85,8 +103,6 @@ const Sip = () => {
       }
       
       await pb.collection('mutual_funds_investments').create({data: newSIP, user_id: pb.authStore.model?.id});
-      
-      // Refresh the active SIPs list after successful creation
       const updatedInvestmentRecords = await pb.collection('mutual_funds_investments').getFullList({requestKey: null});
       if (updatedInvestmentRecords && updatedInvestmentRecords.length > 0) {
         const activeSIPsData = updatedInvestmentRecords.map((record: any) => record.data);
@@ -165,12 +181,12 @@ const Sip = () => {
                   <div>
                     <div className="flex items-center gap-2 mb-1">
                       <Wallet className="w-4 h-4 text-primary" />
-                      <span className="text-xs text-muted-foreground">Monthly Investment</span>
+                      <span className="text-xs text-muted-foreground">Total Investment</span>
                     </div>
                     <h2 className="text-2xl lg:text-3xl font-bold text-foreground">
                       ₹{activeSIPs.reduce((total: number, sip: any) => {
-                        const amount = parseInt(sip.amount?.replace('₹', '').replace(',', '') || '0');
-                        return total + (sip.frequency === 'Monthly' ? amount : 0);
+                        // For stock holdings, we'll show total investment amount
+                        return total + (sip.total_investment || 0);
                       }, 0).toLocaleString()}
                     </h2>
                   </div>
@@ -189,7 +205,7 @@ const Sip = () => {
             {/* User's SIPs Grid Section */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-xl lg:text-2xl font-semibold text-foreground">Your SIPs</h2>
+                <h2 className="text-xl lg:text-2xl font-semibold text-foreground">Your Investments</h2>
               </div>
               
               {/* SIPs Grid */}
@@ -201,7 +217,7 @@ const Sip = () => {
                         <div className="flex-1">
                           <h3 className="font-semibold text-foreground text-sm lg:text-base line-clamp-2">{sip.name}</h3>
                           <p className="text-xs lg:text-sm text-muted-foreground mt-1">
-                            {sip.amount} • {sip.frequency}
+                            {sip.symbol} • {sip.quantity} shares • {sip.amount}
                           </p>
                         </div>
                         <div className="flex items-center gap-2 ml-2">

@@ -473,7 +473,7 @@ export function StockGraph({
             </Button>
           </div>
           
-          <form onSubmit={handleBuySubmit} className="space-y-4">
+          <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="buy-price" className="text-sm font-medium text-green-700">
@@ -515,6 +515,7 @@ export function StockGraph({
             
             <div className="flex gap-3 pt-2">
               <Button
+                onClick={handleBuySubmit}
                 type="submit"
                 className="flex-1 bg-green-600 hover:bg-green-700 text-white"
               >
@@ -529,7 +530,7 @@ export function StockGraph({
                 Cancel
               </Button>
             </div>
-          </form>
+          </div>
         </div>
       )}
 

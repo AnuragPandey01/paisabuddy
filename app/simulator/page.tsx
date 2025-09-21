@@ -187,7 +187,8 @@ export default function PaisabuddyApp() {
     try {
       const resultList = await pb.collection('Company_History').getList(1, 90, {
         filter: `company_id = "${companyId}"`,
-        sort: '-date', // Get most recent data first
+        sort: '-date',
+        requestKey: null
       });
       return resultList.items as CompanyHistory[];
     } catch (error) {
@@ -252,7 +253,7 @@ export default function PaisabuddyApp() {
     async function getData() {
       try {
         setLoading(true)
-        const records = await pb.collection('Company').getList(1, 10);
+        const records = await pb.collection('Company').getList(1, 10, {requestKey: null});
         const companies = records.items as CompanyData[];
         
         // Fetch history for each company and store prices

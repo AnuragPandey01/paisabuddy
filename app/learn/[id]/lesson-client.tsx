@@ -10,6 +10,7 @@ import { getSeedData, type SeedData, type Lesson } from "@/lib/data"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { ChevronLeft, ChevronRight, Award, CheckCircle, XCircle, Home } from "lucide-react"
+import pb from "@/lib/pb"
 
 export default function LessonPageClient() {
   const params = useParams()
@@ -22,6 +23,7 @@ export default function LessonPageClient() {
   const [showResult, setShowResult] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
   const [completed, setCompleted] = useState(false)
+  const [xp, setXp] = useState()
 
   useEffect(() => {
     getSeedData().then((data) => {
@@ -29,7 +31,24 @@ export default function LessonPageClient() {
       const foundLesson = data.lessons.find((l) => l.id === params.id)
       setLesson(foundLesson || null)
     })
+    async function getData() {
+      try {
+        const records = await pb.collection('user_xp').getFullList({requestKey: null});
+        console.log('Fetched XP records:', records);
+      } catch (error) {
+        console.error('Error fetching XP records:', error);
+      }
+    } getData()
   }, [params.id])
+
+  const handleContinue = () => {
+    const data = {
+    "data": {earned_xp: lesson?.xp || 0, completed: completed},
+    "user_id": pb.authStore.model?.id,
+};
+
+    router.push(`/learn/${params.id}`);
+  } 
 
   const nextSlide = () => {
     if (!lesson) return
@@ -273,11 +292,11 @@ export default function LessonPageClient() {
                         Try Again
                       </Button>
                     )}
-                    <Link href="/learn">
+                    <Button onClick={() => handleContinue()} >
                       <Button className="gradient-paisabuddy text-white rounded-xl">
                         {isCorrect ? "Continue Learning" : "Back to Lessons"}
                       </Button>
-                    </Link>
+                    </Button>
                   </>
                 ) : (
                   <Button
