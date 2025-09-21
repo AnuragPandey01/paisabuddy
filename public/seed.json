@@ -36,6 +36,7 @@
     {
       "id": "budgeting",
       "title": "Budgeting Basics",
+      "category": "basics",
       "xp": 20,
       "summary": "Learn to track income and expenses effectively",
       "duration": "10 min",
@@ -55,8 +56,43 @@
       ]
     },
     {
+      "id": "emergency-fund",
+      "title": "Emergency Fund Planning",
+      "category": "basics",
+      "xp": 25,
+      "summary": "Build a safety net for unexpected expenses",
+      "duration": "12 min",
+      "slides": ["Why Emergency Funds Matter", "How Much to Save", "Where to Keep It", "Building Your Fund"],
+      "quiz": [
+        {
+          "q": "How many months of expenses should an emergency fund cover?",
+          "options": ["1-2 months", "3-6 months", "12 months", "2 years"],
+          "answer": 1,
+          "explanation": "Financial experts recommend 3-6 months of living expenses for most people"
+        }
+      ]
+    },
+    {
+      "id": "debt-management",
+      "title": "Debt Management",
+      "category": "basics",
+      "xp": 30,
+      "summary": "Strategies to pay off debt efficiently",
+      "duration": "15 min",
+      "slides": ["Types of Debt", "Debt Avalanche vs Snowball", "Credit Score Impact", "Staying Debt-Free"],
+      "quiz": [
+        {
+          "q": "Which debt repayment strategy focuses on highest interest rates first?",
+          "options": ["Debt Snowball", "Debt Avalanche", "Minimum Payments", "Debt Consolidation"],
+          "answer": 1,
+          "explanation": "Debt Avalanche method prioritizes paying off highest interest rate debts first to minimize total interest paid"
+        }
+      ]
+    },
+    {
       "id": "investing",
       "title": "Investment Fundamentals",
+      "category": "investing",
       "xp": 30,
       "summary": "Understand stocks, bonds, and mutual funds",
       "duration": "15 min",
@@ -73,6 +109,7 @@
     {
       "id": "compound",
       "title": "Power of Compounding",
+      "category": "investing",
       "xp": 25,
       "summary": "How your money grows exponentially over time",
       "duration": "12 min",
@@ -83,6 +120,125 @@
           "options": ["High interest rates", "Large initial investment", "Time", "Frequent withdrawals"],
           "answer": 2,
           "explanation": "Time allows your earnings to generate their own earnings, creating exponential growth"
+        }
+      ]
+    },
+    {
+      "id": "mutual-funds",
+      "title": "Mutual Funds Explained",
+      "category": "investing",
+      "xp": 35,
+      "summary": "Diversified investing made simple",
+      "duration": "18 min",
+      "slides": ["What are Mutual Funds?", "Types of Funds", "SIP vs Lump Sum", "Choosing the Right Fund"],
+      "quiz": [
+        {
+          "q": "What is SIP in mutual funds?",
+          "options": ["Single Investment Plan", "Systematic Investment Plan", "Savings Investment Plan", "Special Investment Plan"],
+          "answer": 1,
+          "explanation": "SIP allows you to invest a fixed amount regularly, helping with rupee cost averaging"
+        }
+      ]
+    },
+    {
+      "id": "stock-market",
+      "title": "Stock Market Basics",
+      "category": "investing",
+      "xp": 40,
+      "summary": "Understanding equities and market fundamentals",
+      "duration": "20 min",
+      "slides": ["How Stock Markets Work", "Bull vs Bear Markets", "Market Indices", "Reading Stock Charts"],
+      "quiz": [
+        {
+          "q": "What does a bull market indicate?",
+          "options": ["Falling stock prices", "Rising stock prices", "Stable prices", "High volatility"],
+          "answer": 1,
+          "explanation": "A bull market is characterized by rising stock prices and investor optimism"
+        }
+      ]
+    },
+    {
+      "id": "portfolio-diversification",
+      "title": "Portfolio Diversification",
+      "category": "investing",
+      "xp": 45,
+      "summary": "Spreading risk across different investments",
+      "duration": "22 min",
+      "slides": ["Why Diversify?", "Asset Allocation", "Sector Diversification", "Rebalancing"],
+      "quiz": [
+        {
+          "q": "What is the main benefit of diversification?",
+          "options": ["Higher returns", "Lower fees", "Risk reduction", "Tax benefits"],
+          "answer": 2,
+          "explanation": "Diversification helps reduce portfolio risk by spreading investments across different assets"
+        }
+      ]
+    },
+    {
+      "id": "options-trading",
+      "title": "Options & Derivatives",
+      "category": "advanced",
+      "xp": 50,
+      "summary": "Advanced trading instruments and strategies",
+      "duration": "25 min",
+      "slides": ["What are Options?", "Call vs Put Options", "Risk Management", "Common Strategies"],
+      "quiz": [
+        {
+          "q": "What gives you the right to buy a stock at a specific price?",
+          "options": ["Put Option", "Call Option", "Future Contract", "Bond"],
+          "answer": 1,
+          "explanation": "A call option gives you the right (but not obligation) to buy a stock at a predetermined price"
+        }
+      ]
+    },
+    {
+      "id": "technical-analysis",
+      "title": "Technical Analysis",
+      "category": "advanced",
+      "xp": 55,
+      "summary": "Chart patterns and trading indicators",
+      "duration": "30 min",
+      "slides": ["Chart Types", "Support & Resistance", "Moving Averages", "Trading Signals"],
+      "quiz": [
+        {
+          "q": "What is a support level in technical analysis?",
+          "options": ["Price ceiling", "Price floor", "Average price", "Closing price"],
+          "answer": 1,
+          "explanation": "Support level is a price point where a stock tends to stop falling and may bounce back up"
+        }
+      ]
+    },
+    {
+      "id": "alternative-investments",
+      "title": "Alternative Investments",
+      "category": "advanced",
+      "xp": 60,
+      "summary": "REITs, commodities, and cryptocurrency",
+      "duration": "28 min",
+      "slides": ["Real Estate Investment", "Commodity Trading", "Cryptocurrency Basics", "Risk Assessment"],
+      "quiz": [
+        {
+          "q": "What does REIT stand for?",
+          "options": ["Real Estate Investment Trust", "Regional Economic Investment Trust", "Retail Investment Trust", "Risk Equity Investment Trust"],
+          "answer": 0,
+          "explanation": "REIT allows you to invest in real estate without buying physical property"
+        }
+      ]
+    },
+    {
+      "id": "tax-planning",
+      "title": "Advanced Tax Planning",
+      "category": "advanced",
+      "xp": 65,
+      "summary": "Optimize your investment taxes",
+      "duration": "32 min",
+      "slides": ["Tax-Saving Investments", "Capital Gains Tax", "Tax Harvesting", "ELSS Funds"],
+      "quiz": [
+        {
+          "q": "What is the holding period for long-term capital gains on equity?",
+          "options": ["6 months", "1 year", "2 years", "3 years"],
+          "answer": 1,
+          "explanation": "Equity investments held for more than 1 year qualify for long-term capital gains treatment"
         }
       ]
     }

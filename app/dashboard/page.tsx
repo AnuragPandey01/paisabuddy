@@ -242,43 +242,43 @@ export default function DashboardPage() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                      <Link href="/simulator">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+                      <Link href="/simulator" className="w-full">
                         <Button
                           variant="outline"
-                          className="w-full h-20 lg:h-24 flex-col gap-2 lg:gap-3 rounded-xl border-paisabuddy-primary/20 hover:bg-paisabuddy-lavender bg-transparent"
+                          className="w-full h-20 lg:h-24 flex flex-col items-center justify-center gap-2 lg:gap-3 rounded-xl border-paisabuddy-primary/20 hover:bg-paisabuddy-lavender/30 bg-transparent transition-all duration-200"
                         >
                           <TrendingUp className="w-5 h-5 lg:w-6 lg:h-6 text-paisabuddy-primary" />
-                          <span className="text-sm lg:text-base">
+                          <span className="text-sm lg:text-base text-center">
                             Trade Stocks
                           </span>
                         </Button>
                       </Link>
-                      <Link href="/learn">
+                      <Link href="/learn" className="w-full">
                         <Button
                           variant="outline"
-                          className="w-full h-20 lg:h-24 flex-col gap-2 lg:gap-3 rounded-xl border-paisabuddy-mint/20 hover:bg-green-50 bg-transparent"
+                          className="w-full h-20 lg:h-24 flex flex-col items-center justify-center gap-2 lg:gap-3 rounded-xl border-paisabuddy-mint/20 hover:bg-green-50 bg-transparent transition-all duration-200"
                         >
                           <BookOpen className="w-5 h-5 lg:w-6 lg:h-6 text-paisabuddy-mint" />
-                          <span className="text-sm lg:text-base">Learn</span>
+                          <span className="text-sm lg:text-base text-center">Learn</span>
                         </Button>
                       </Link>
-                      <Link href="/expense">
+                      <Link href="/expense" className="w-full">
                         <Button
                           variant="outline"
-                          className="w-full h-20 flex-col gap-2 rounded-xl border-orange-200 hover:bg-orange-50 bg-transparent"
+                          className="w-full h-20 lg:h-24 flex flex-col items-center justify-center gap-2 lg:gap-3 rounded-xl border-orange-200 hover:bg-orange-50 bg-transparent transition-all duration-200"
                         >
-                          <Wallet className="w-5 h-5 text-orange-600" />
-                          <span className="text-sm">Track Expenses</span>
+                          <Wallet className="w-5 h-5 lg:w-6 lg:h-6 text-orange-600" />
+                          <span className="text-sm lg:text-base text-center">Track Expenses</span>
                         </Button>
                       </Link>
-                      <Link href="/fraud">
+                      <Link href="/fraud" className="w-full">
                         <Button
                           variant="outline"
-                          className="w-full h-20 lg:h-24 flex-col gap-2 lg:gap-3 rounded-xl border-paisabuddy-rose/20 hover:bg-red-50 bg-transparent col-span-2 lg:col-span-1"
+                          className="w-full h-20 lg:h-24 flex flex-col items-center justify-center gap-2 lg:gap-3 rounded-xl border-paisabuddy-rose/20 hover:bg-red-50 bg-transparent transition-all duration-200"
                         >
                           <Shield className="w-5 h-5 lg:w-6 lg:h-6 text-paisabuddy-rose" />
-                          <span className="text-sm lg:text-base">
+                          <span className="text-sm lg:text-base text-center">
                             Fraud Test
                           </span>
                         </Button>

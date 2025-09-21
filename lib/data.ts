@@ -25,6 +25,7 @@ export interface StarterPortfolio {
 export interface Lesson {
   id: string
   title: string
+  category: 'basics' | 'investing' | 'advanced'
   xp: number
   summary: string
   duration: string
