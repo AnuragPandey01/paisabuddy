@@ -19,6 +19,52 @@ export default function FraudPage() {
   const [balance, setBalance] = useState(100000)
   const [completedScenarios, setCompletedScenarios] = useState<string[]>([])
   const [score, setScore] = useState(0)
+  const [currentTipIndex, setCurrentTipIndex] = useState(0)
+
+  const safetyTips = [
+    {
+      icon: Shield,
+      color: "text-paisabuddy-primary",
+      bg: "bg-paisabuddy-lavender/30",
+      title: "Never share OTPs",
+      description: "Banks never ask for OTPs over phone or SMS"
+    },
+    {
+      icon: Target,
+      color: "text-paisabuddy-mint",
+      bg: "bg-green-50",
+      title: "Verify before investing",
+      description: "Check SEBI registration for all investment platforms"
+    },
+    {
+      icon: AlertTriangle,
+      color: "text-paisabuddy-rose",
+      bg: "bg-red-50",
+      title: "Too good to be true?",
+      description: "High returns with zero risk are always scams"
+    },
+    {
+      icon: CheckCircle,
+      color: "text-blue-600",
+      bg: "bg-blue-50",
+      title: "Verify caller identity",
+      description: "Always hang up and call back on official numbers"
+    },
+    {
+      icon: XCircle,
+      color: "text-purple-600",
+      bg: "bg-purple-50",
+      title: "Avoid public WiFi",
+      description: "Never do banking on unsecured public networks"
+    },
+    {
+      icon: Trophy,
+      color: "text-orange-600",
+      bg: "bg-orange-50",
+      title: "Keep software updated",
+      description: "Regular updates protect against security vulnerabilities"
+    }
+  ]
 
   useEffect(() => {
     getSeedData().then(setSeedData)
@@ -31,6 +77,13 @@ export default function FraudPage() {
       setCompletedScenarios(progress.completedScenarios || [])
       setScore(progress.score || 0)
     }
+
+    // Rotate tips every 4 seconds
+    const tipInterval = setInterval(() => {
+      setCurrentTipIndex((prevIndex) => (prevIndex + 1) % safetyTips.length)
+    }, 4000)
+
+    return () => clearInterval(tipInterval)
   }, [])
 
   const startScenario = (scenario: FraudScenario) => {
@@ -241,7 +294,7 @@ export default function FraudPage() {
     <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50">
       <SandboxHeader />
 
-      <div className="pt-20 pb-8 px-4">
+      <div className="pt-8 pb-8 px-4">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
@@ -249,12 +302,7 @@ export default function FraudPage() {
               <h1 className="text-3xl font-bold text-gray-900 mb-2">Fraud Protection Training</h1>
               <p className="text-gray-600">Learn to identify and avoid financial scams</p>
             </div>
-            <Link href="/dashboard">
-              <Button variant="outline" className="rounded-xl bg-transparent">
-                <Home className="w-4 h-4 mr-2" />
-                Dashboard
-              </Button>
-            </Link>
+            
           </div>
 
           <div className="grid lg:grid-cols-4 gap-6">
@@ -301,22 +349,60 @@ export default function FraudPage() {
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Target className="w-5 h-5 text-paisabuddy-primary" />
                     Safety Tips
+                    <div className="ml-auto flex gap-1">
+                      {safetyTips.map((_, index) => (
+                        <div
+                          key={index}
+                          className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                            index === currentTipIndex ? 'bg-paisabuddy-primary' : 'bg-gray-300'
+                          }`}
+                        />
+                      ))}
+                    </div>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-3 text-sm">
-                    <div className="p-3 bg-paisabuddy-lavender/30 rounded-lg">
-                      <div className="font-medium text-paisabuddy-primary mb-1">Never share OTPs</div>
-                      <div className="text-gray-600">Banks never ask for OTPs over phone or SMS</div>
-                    </div>
-                    <div className="p-3 bg-green-50 rounded-lg">
-                      <div className="font-medium text-paisabuddy-mint mb-1">Verify before investing</div>
-                      <div className="text-gray-600">Check SEBI registration for all investment platforms</div>
-                    </div>
-                    <div className="p-3 bg-red-50 rounded-lg">
-                      <div className="font-medium text-paisabuddy-rose mb-1">Too good to be true?</div>
-                      <div className="text-gray-600">High returns with zero risk are always scams</div>
-                    </div>
+                  <div className="relative h-24 overflow-hidden">
+                    {safetyTips.map((tip, index) => {
+                      const IconComponent = tip.icon
+                      return (
+                        <div
+                          key={index}
+                          className={`absolute inset-0 transition-all duration-500 ease-in-out transform ${
+                            index === currentTipIndex 
+                              ? 'translate-y-0 opacity-100' 
+                              : index < currentTipIndex 
+                                ? '-translate-y-full opacity-0' 
+                                : 'translate-y-full opacity-0'
+                          }`}
+                        >
+                          <div className={`p-4 ${tip.bg} rounded-lg h-full flex items-center`}>
+                            <div className="flex items-start gap-3">
+                              <div className={`${tip.color} flex-shrink-0 mt-0.5`}>
+                                <IconComponent className="w-5 h-5" />
+                              </div>
+                              <div>
+                                <div className={`font-medium ${tip.color} mb-1`}>{tip.title}</div>
+                                <div className="text-gray-600 text-sm">{tip.description}</div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                  <div className="mt-3 flex justify-center gap-2">
+                    {safetyTips.map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setCurrentTipIndex(index)}
+                        className={`w-3 h-3 rounded-full transition-all duration-300 hover:scale-125 ${
+                          index === currentTipIndex 
+                            ? 'bg-paisabuddy-primary shadow-md' 
+                            : 'bg-gray-300 hover:bg-gray-400'
+                        }`}
+                      />
+                    ))}
                   </div>
                 </CardContent>
               </Card>
@@ -363,14 +449,16 @@ export default function FraudPage() {
                           </div>
                           <Button
                             onClick={() => startScenario(scenario)}
-                            className={`w-full rounded-xl ${
+                            className={`w-full rounded-xl transition-all duration-200 font-medium py-3 px-4 ${
                               isCompleted
-                                ? "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                                : "bg-paisabuddy-rose text-white hover:bg-paisabuddy-rose/90"
+                                ? "bg-gray-100 text-black hover:bg-gray-200 border border-gray-200 hover:border-gray-300"
+                                : "bg-paisabuddy-rose text-black hover:bg-paisabuddy-rose/90 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] shadow-md border border-paisabuddy-rose/20"
                             }`}
                           >
-                            <Shield className="w-4 h-4 mr-2" />
-                            {isCompleted ? "Retry Challenge" : "Start Challenge"}
+                            <Shield className="w-4 h-4 mr-2 flex-shrink-0" />
+                            <span className="font-medium">
+                              {isCompleted ? "Retry Challenge" : "Start Challenge"}
+                            </span>
                           </Button>
                         </div>
                       </CardContent>
@@ -402,7 +490,7 @@ export default function FraudPage() {
                     <Link href="/fraud/phishing-challenge">
                       <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 hover:bg-blue-100 transition-all cursor-pointer">
                         <div className="w-8 h-8 text-blue-600 mb-2">
-                          <Mail className="w-8 h-8" />
+                          <Shield className="w-8 h-8" />
                         </div>
                         <h4 className="font-medium mb-1 text-gray-900">Phishing Challenge</h4>
                         <p className="text-sm text-gray-600">Sort emails in real-time</p>
@@ -420,7 +508,7 @@ export default function FraudPage() {
                     <Link href="/fraud/risk-assessment">
                       <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 hover:bg-orange-100 transition-all cursor-pointer">
                         <div className="w-8 h-8 text-orange-600 mb-2">
-                          <FileBarChart className="w-8 h-8" />
+                          <BarChart3 className="w-8 h-8" />
                         </div>
                         <h4 className="font-medium mb-1 text-gray-900">Risk Assessment</h4>
                         <p className="text-sm text-gray-600">Check your security level</p>

@@ -376,25 +376,31 @@ export default function PaisabuddyApp() {
             </div>
 
             {/* Desktop Layout */}
-            <div className="hidden lg:grid lg:grid-cols-3 gap-8">
+            <div className="hidden lg:grid lg:grid-cols-4 gap-6 xl:gap-8">
               {/* Left Column - Categories */}
-              <div className="space-y-6">
-                <h2 className="text-xl font-semibold text-foreground">Market Categories</h2>
-                <div className="space-y-4 md:grid md:grid-cols-2 md:gap-4 lg:gap-6">
+              <div className="lg:col-span-1 space-y-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xl font-semibold text-foreground">Market Categories</h2>
+                </div>
+                <div className="space-y-4">
                   {categories.map((category) => (
-                    <Card key={category.name} className="p-6 bg-gradient-to-br from-card to-card/50 border-border/50 hover:shadow-lg transition-all cursor-pointer">
-                      <div className={`w-12 h-12 ${category.color} rounded-lg mb-4 flex items-center justify-center`}>
-                        <TrendingUp className="w-6 h-6 text-white" />
+                    <Card key={category.name} className="p-4 bg-gradient-to-br from-card to-card/50 border-border/50 hover:shadow-lg transition-all cursor-pointer group">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 ${category.color} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                          <TrendingUp className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-foreground text-sm">{category.name}</h3>
+                          <p className="text-xs text-muted-foreground">{category.count}</p>
+                        </div>
                       </div>
-                      <h3 className="font-semibold text-foreground text-lg">{category.name}</h3>
-                      <p className="text-muted-foreground">{category.count}</p>
                     </Card>
                   ))}
                 </div>
               </div>
 
               {/* Right Column - Trending Stocks */}
-              <div className="col-span-2 space-y-6">
+              <div className="lg:col-span-3 space-y-6">
                 <div className="flex items-center justify-between">
                   <h2 className="text-xl font-semibold text-foreground">Trending Today</h2>
                   <Badge variant="secondary" className="bg-primary/10 text-primary px-3 py-1">
@@ -472,28 +478,37 @@ export default function PaisabuddyApp() {
             </div>
 
             {/* Mobile Layout */}
-            <div className="lg:hidden space-y-6">
+            <div className="lg:hidden space-y-8">
               {/* Market Categories */}
-              <div>
-                <h2 className="text-lg font-semibold mb-4 text-foreground">Market Categories</h2>
-                <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-semibold text-foreground">Market Categories</h2>
+                  <Badge variant="outline" className="text-xs">
+                    4 Categories
+                  </Badge>
+                </div>
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   {categories.map((category) => (
-                    <Card key={category.name} className="p-4 bg-gradient-to-br from-card to-card/50 border-border/50">
-                      <div className={`w-10 h-10 ${category.color} rounded-lg mb-3 flex items-center justify-center`}>
-                        <TrendingUp className="w-5 h-5 text-white" />
+                    <Card key={category.name} className="p-4 bg-gradient-to-br from-card to-card/50 border-border/50 hover:shadow-md transition-all cursor-pointer group">
+                      <div className="flex flex-col items-center text-center space-y-3">
+                        <div className={`w-12 h-12 ${category.color} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                          <TrendingUp className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-foreground text-sm">{category.name}</h3>
+                          <p className="text-xs text-muted-foreground mt-1">{category.count}</p>
+                        </div>
                       </div>
-                      <h3 className="font-medium text-foreground">{category.name}</h3>
-                      <p className="text-sm text-muted-foreground">{category.count}</p>
                     </Card>
                   ))}
                 </div>
               </div>
 
               {/* Trending Stocks */}
-              <div>
-                <div className="flex items-center justify-between mb-4">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold text-foreground">Trending Today</h2>
-                  <Badge variant="secondary" className="bg-primary/10 text-primary">
+                  <Badge variant="secondary" className="bg-primary/10 text-primary text-xs">
                     <TrendingUp className="w-3 h-3 mr-1" />
                     Hot
                   </Badge>
@@ -505,9 +520,9 @@ export default function PaisabuddyApp() {
                       <Card key={index} className="p-4 bg-gradient-to-r from-card to-card/80 border-border/50">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-gray-200 rounded-lg animate-pulse"></div>
-                            <div>
-                              <div className="h-4 bg-gray-200 rounded animate-pulse mb-1 w-16"></div>
+                            <div className="w-12 h-12 bg-gray-200 rounded-lg animate-pulse"></div>
+                            <div className="flex-1">
+                              <div className="h-4 bg-gray-200 rounded animate-pulse mb-2 w-16"></div>
                               <div className="h-3 bg-gray-200 rounded animate-pulse w-24"></div>
                             </div>
                           </div>
@@ -527,25 +542,28 @@ export default function PaisabuddyApp() {
                       return (
                         <Card 
                           key={stock.id} 
-                          className="p-4 bg-gradient-to-r from-card to-card/80 border-border/50 cursor-pointer hover:shadow-md transition-all"
+                          className="p-4 bg-gradient-to-r from-card to-card/80 border-border/50 cursor-pointer hover:shadow-md transition-all active:scale-[0.98]"
                           onClick={() => handleStockClick(stock)}
                         >
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary/80 rounded-lg flex items-center justify-center">
+                            <div className="flex items-center gap-3 flex-1 min-w-0">
+                              <div className="w-12 h-12 bg-gradient-to-br from-primary to-primary/80 rounded-lg flex items-center justify-center flex-shrink-0">
                                 <span className="text-xs font-bold text-white">{stock.symbol.slice(0, 2)}</span>
                               </div>
-                              <div>
-                                <h3 className="font-medium text-foreground">{stock.symbol}</h3>
-                                <p className="text-sm text-muted-foreground truncate max-w-[140px]">{stock.company_name}</p>
-                                <Badge variant="secondary" className="text-xs capitalize mt-1">
-                                  {stock.market_cap_category}
-                                </Badge>
+                              <div className="flex-1 min-w-0">
+                                <h3 className="font-semibold text-foreground text-sm">{stock.symbol}</h3>
+                                <p className="text-xs text-muted-foreground truncate">{stock.company_name}</p>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <Badge variant="secondary" className="text-xs capitalize">
+                                    {stock.market_cap_category}
+                                  </Badge>
+                                </div>
                               </div>
                             </div>
-                            <div className="text-right">
-                              <p className="font-semibold text-foreground">₹{actualPrice.toLocaleString()}</p>
-                              <p className={`text-sm ${isPositive ? "text-emerald-500" : "text-red-500"}`}>
+                            <div className="text-right flex-shrink-0 ml-2">
+                              <p className="font-semibold text-foreground text-sm">₹{actualPrice.toLocaleString()}</p>
+                              <p className={`text-xs flex items-center gap-1 justify-end ${isPositive ? "text-emerald-500" : "text-red-500"}`}>
+                                {isPositive ? <TrendingUp className="w-3 h-3" /> : <TrendingUp className="w-3 h-3 rotate-180" />}
                                 {isPositive ? '+' : ''}{randomChange}%
                               </p>
                               <p className="text-xs text-muted-foreground">

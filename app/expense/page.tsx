@@ -502,7 +502,7 @@ export default function ExpensePage() {
                 </div>
 
                 {/* Online/Offline Status Indicator */}
-                <div
+                {/* <div
                   className={`flex items-center gap-2 px-4 py-3 rounded-xl shadow-paisabuddy border ${
                     isOnline
                       ? "bg-white/80 border-paisabuddy-mint/20"
@@ -521,7 +521,7 @@ export default function ExpensePage() {
                   >
                     {isOnline ? "Online" : "Offline"}
                   </span>
-                </div>
+                </div> */}
 
                 {/* Pending Sync Indicator */}
                 {pendingSyncCount > 0 && (
@@ -591,7 +591,7 @@ export default function ExpensePage() {
               spent={needsSpent}
               budget={budget.needs}
               percentage={needsPercentage}
-              icon={<Wallet className="h-5 w-5" />}
+              icon={<Wallet className="h-5 w-5 text-white" />}
               type="needs"
             />
             <BudgetCard
@@ -599,7 +599,7 @@ export default function ExpensePage() {
               spent={wantsSpent}
               budget={budget.wants}
               percentage={wantsPercentage}
-              icon={<CreditCard className="h-5 w-5" />}
+              icon={<CreditCard className="h-5 w-5 text-white" />}
               type="wants"
             />
             <BudgetCard
@@ -607,7 +607,7 @@ export default function ExpensePage() {
               spent={savingsSpent}
               budget={budget.savings}
               percentage={savingsPercentage}
-              icon={<Target className="h-5 w-5" />}
+              icon={<Target className="h-5 w-5 text-white" />}
               type="savings"
             />
           </div>
@@ -727,9 +727,9 @@ function BudgetCard({
   };
 
   const getIconBg = () => {
-    if (type === "needs") return "bg-paisabuddy-primary";
-    if (type === "wants") return "bg-paisabuddy-mint";
-    return "bg-paisabuddy-rose";
+    if (type === "needs") return "bg-blue-600";
+    if (type === "wants") return "bg-green-600";
+    return "bg-pink-600";
   };
 
   return (
@@ -741,7 +741,7 @@ function BudgetCard({
           <CardTitle className="text-sm font-semibold text-gray-700">
             {title}
           </CardTitle>
-          <div className={`p-2 rounded-xl ${getIconBg()} text-white shadow-sm`}>
+          <div className={`p-3 rounded-xl ${getIconBg()} shadow-sm flex items-center justify-center`}>
             {icon}
           </div>
         </div>

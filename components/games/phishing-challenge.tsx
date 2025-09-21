@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -16,7 +16,8 @@ import {
   Home,
   RotateCcw,
   Zap,
-  Target
+  Target,
+  Inbox
 } from "lucide-react"
 import Link from "next/link"
 
@@ -106,6 +107,7 @@ export function PhishingChallenge() {
   const [showResults, setShowResults] = useState(false)
   const [emailQueue, setEmailQueue] = useState<Email[]>([])
   const [nextEmailTimer, setNextEmailTimer] = useState(0)
+  const addingEmailRef = useRef(false)
 
   useEffect(() => {
     if (gameStarted && timeLeft > 0 && !gameCompleted) {
@@ -136,15 +138,54 @@ export function PhishingChallenge() {
     setTimeLeft(120)
     setNextEmailTimer(2)
     setGameStarted(true)
+    addingEmailRef.current = false // Reset the ref
   }
 
-  const addNewEmail = () => {
-    if (emailQueue.length > 0 && currentEmails.length < 3) {
-      const newEmail = emailQueue[0]
-      setEmailQueue(prev => prev.slice(1))
-      setCurrentEmails(prev => [...prev, newEmail])
-    }
-  }
+  const addNewEmail = useCallback(() => {
+    // Prevent concurrent email additions
+    if (addingEmailRef.current) return
+    addingEmailRef.current = true
+    
+    // Use functional updates to ensure we have the latest state
+    setCurrentEmails(currentEmails => {
+      setEmailQueue(emailQueue => {
+        // Check if we can add more emails
+        if (emailQueue.length === 0 || currentEmails.length >= 3) {
+          addingEmailRef.current = false
+          return emailQueue
+        }
+        
+        // Find the first email that's not already in currentEmails
+        let emailToAdd = null
+        let newQueue = [...emailQueue]
+        
+        for (let i = 0; i < newQueue.length; i++) {
+          const candidateEmail = newQueue[i]
+          const emailAlreadyExists = currentEmails.some(email => email.id === candidateEmail.id)
+          
+          if (!emailAlreadyExists) {
+            emailToAdd = candidateEmail
+            newQueue.splice(i, 1) // Remove the selected email from queue
+            break
+          }
+        }
+        
+        if (emailToAdd) {
+          // Add email to current emails
+          setCurrentEmails(prev => {
+            addingEmailRef.current = false
+            return [...prev, emailToAdd]
+          })
+        } else {
+          addingEmailRef.current = false
+        }
+        
+        return newQueue
+      })
+      
+      return currentEmails
+    })
+  }, [])
 
   const sortEmail = (email: Email, category: "safe" | "phishing") => {
     // Remove from current emails
@@ -188,6 +229,7 @@ export function PhishingChallenge() {
     setShowResults(false)
     setEmailQueue([])
     setNextEmailTimer(0)
+    addingEmailRef.current = false // Reset the ref
   }
 
   const formatTime = (seconds: number) => {
@@ -479,7 +521,7 @@ export function PhishingChallenge() {
                   ))}
                   {currentEmails.length === 0 && (
                     <div className="text-center text-gray-500 py-8">
-                      <Mail className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                      <Inbox className="w-8 h-8 mx-auto mb-2 opacity-50" />
                       <p>Waiting for emails...</p>
                     </div>
                   )}
