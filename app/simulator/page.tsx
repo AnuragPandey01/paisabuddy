@@ -66,6 +66,7 @@ export default function PaisabuddyApp() {
   const [totalReturns] = useState(8.67)
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null)
   const [selectedStockHistory, setSelectedStockHistory] = useState<CompanyHistory[]>([])
+  const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null)
   const [isStockModalOpen, setIsStockModalOpen] = useState(false)
   const [trendingStocks, setTrendingStocks] = useState<CompanyData[]>([])
   const [stockPrices, setStockPrices] = useState<Record<string, number>>({})
@@ -75,6 +76,8 @@ export default function PaisabuddyApp() {
   const [searchLoading, setSearchLoading] = useState(false)
   const [showSearchResults, setShowSearchResults] = useState(false)
   const [selectedSearchIndex, setSelectedSearchIndex] = useState(-1)
+  const [stockData, setStockData] = useState<any[]>([])
+  const [refetchTrigger, setRefetchTrigger] = useState(0) // Add trigger for refetching stock data
 
   // Debounced search function
   const debouncedSearch = async (query: string) => {
@@ -162,6 +165,12 @@ export default function PaisabuddyApp() {
     }
   }, [showSearchResults])
 
+  // Function to trigger refetch of stock data (call this after buying/selling stocks)
+  const triggerStockDataRefetch = () => {
+    console.log("triggerStockDataRefetch called, current trigger:", refetchTrigger);
+    setRefetchTrigger(prev => prev + 1)
+  }
+
   // Function to fetch company history data
   const fetchCompanyHistory = async (companyId: string): Promise<CompanyHistory[]> => {
     try {
@@ -175,6 +184,19 @@ export default function PaisabuddyApp() {
       return [];
     }
   }
+
+  useEffect(() => {
+    async function getData() {
+      try {
+        console.log("Fetching stock data, refetchTrigger:", refetchTrigger);
+        const resultList = await pb.collection('user_stocks_holding').getList(1, 50, {expand: "company_id"});
+        console.log("Stock data fetched:", resultList.items);
+        setStockData(resultList.items);
+      } catch (error) {
+        console.error("Error fetching stock data:", error);
+      }
+    } getData()
+  },[refetchTrigger]) // Add refetchTrigger as dependency
 
   const handleStockClick = async (stockData: CompanyData) => {
     try {
@@ -203,6 +225,7 @@ export default function PaisabuddyApp() {
       
       setSelectedStock(stock)
       setSelectedStockHistory(companyHistory)
+      setSelectedCompanyId(stockData.id)
       setIsStockModalOpen(true)
     } catch (error) {
       console.error('Error handling stock click:', error);
@@ -217,6 +240,7 @@ export default function PaisabuddyApp() {
       }
       setSelectedStock(stock)
       setSelectedStockHistory([])
+      setSelectedCompanyId(stockData.id)
       setIsStockModalOpen(true)
     }
   }
@@ -257,6 +281,7 @@ export default function PaisabuddyApp() {
     setIsStockModalOpen(false)
     setSelectedStock(null)
     setSelectedStockHistory([])
+    setSelectedCompanyId(null)
   }
 
   const categories = [
@@ -547,8 +572,8 @@ export default function PaisabuddyApp() {
             <div className="hidden lg:grid lg:grid-cols-2 gap-8">
               {/* Left Column - Portfolio Overview */}
               <div className="lg:col-span-2 space-y-6">
-                <PortfolioOverview portfolioValue={portfolioValue} dayChange={dayChange} totalReturns={totalReturns} />
-                <StocksSimulator />
+                <PortfolioOverview data={stockData} portfolioValue={portfolioValue} dayChange={dayChange} totalReturns={totalReturns} />
+                <StocksSimulator data={stockData} onStockTransaction={triggerStockDataRefetch} />
               </div>
               
               {/* Right Column - Quick Actions */}
@@ -559,8 +584,8 @@ export default function PaisabuddyApp() {
 
             {/* Mobile Portfolio Layout */}
             <div className="lg:hidden space-y-6">
-              <PortfolioOverview portfolioValue={portfolioValue} dayChange={dayChange} totalReturns={totalReturns} />
-              <StocksSimulator />
+              <PortfolioOverview data={stockData} portfolioValue={portfolioValue} dayChange={dayChange} totalReturns={totalReturns} />
+              <StocksSimulator data={stockData} onStockTransaction={triggerStockDataRefetch} />
               {/* <QuickActions /> */}
             </div>
           </div>
@@ -583,6 +608,8 @@ export default function PaisabuddyApp() {
         isOpen={isStockModalOpen}
         onClose={handleCloseStockModal}
         companyHistory={selectedStockHistory}
+        companyId={selectedCompanyId}
+        onStockTransaction={triggerStockDataRefetch}
       />
     </div>
   )

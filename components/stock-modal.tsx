@@ -22,6 +22,7 @@ import {
   Clock,
   Activity,
 } from "lucide-react"
+import pb from "@/lib/pb"
 
 interface Stock {
   name: string
@@ -58,13 +59,17 @@ interface StockModalProps {
   isOpen: boolean
   onClose: () => void
   companyHistory?: CompanyHistory[]
+  companyId?: string | null
+  onStockTransaction?: () => void
 }
 
-export function StockModal({ stock, isOpen, onClose, companyHistory = [] }: StockModalProps) {
+export function StockModal({ stock, isOpen, onClose, companyHistory = [], companyId, onStockTransaction }: StockModalProps) {
   const [selectedTimeframe, setSelectedTimeframe] = useState<"1W" | "1M" | "3M" | "1Y">("1W")
   const [stockData, setStockData] = useState<Record<string, StockPrice[]>>({})
   const [loading, setLoading] = useState(false)
   const [marketStatus, setMarketStatus] = useState(getMarketStatus())
+  const [userHoldings, setUserHoldings] = useState<any[]>([])
+  const [currentHolding, setCurrentHolding] = useState<any | null>(null)
 
   // Transform company history to stock price format
   const transformHistoryToStockData = (history: CompanyHistory[]): Record<string, StockPrice[]> => {
@@ -123,7 +128,6 @@ export function StockModal({ stock, isOpen, onClose, companyHistory = [] }: Stoc
     }
   }
 
-  // Generate stock data when stock changes
   useEffect(() => {
     if (stock && companyHistory.length > 0) {
       setLoading(true)
@@ -144,6 +148,58 @@ export function StockModal({ stock, isOpen, onClose, companyHistory = [] }: Stoc
     }
   }, [stock, companyHistory])
 
+  useEffect(() => {
+    async function getdata() {
+      try {
+        const resultList = await pb.collection('user_stocks_holding').getList(1, 50, {});
+        console.log("User stock holding records:", resultList)
+        setUserHoldings(resultList.items)
+        
+        // Find holding for current company
+        if (companyId) {
+          const holding = resultList.items.find((item: any) => item.company_id === companyId)
+          if (holding) {
+            setCurrentHolding(holding)
+            console.log("Found holding for company:", holding)
+            console.log("Company ID match:", companyId, "===", holding.company_id)
+          } else {
+            setCurrentHolding(null)
+            console.log("No holding found for company ID:", companyId)
+            console.log("Available company IDs:", resultList.items.map((item: any) => item.company_id))
+          }
+        } else {
+          console.log("No companyId provided")
+        }
+      } catch (error) {
+        console.error("Error fetching user stock holding:", error)
+      }
+    } 
+    getdata()
+  }, [companyId])
+
+  // Function to refetch user holdings
+  const refetchUserHoldings = async () => {
+    try {
+      const resultList = await pb.collection('user_stocks_holding').getList(1, 50, {});
+      console.log("Refetched user stock holding records:", resultList)
+      setUserHoldings(resultList.items)
+      
+      // Find holding for current company
+      if (companyId) {
+        const holding = resultList.items.find((item: any) => item.company_id === companyId)
+        if (holding) {
+          setCurrentHolding(holding)
+          console.log("Updated holding for company:", holding)
+        } else {
+          setCurrentHolding(null)
+          console.log("No holding found after refetch for company ID:", companyId)
+        }
+      }
+    } catch (error) {
+      console.error("Error refetching user stock holding:", error)
+    }
+  }
+
   // Update market status every minute
   useEffect(() => {
     const interval = setInterval(() => {
@@ -162,16 +218,74 @@ export function StockModal({ stock, isOpen, onClose, companyHistory = [] }: Stoc
   console.log("Selected timeframe:", selectedTimeframe)
   console.log("Current price data:", currentPriceData.slice(0, 3)) // Show first 3 entries
 
-  const handleBuy = () => {
-    // Implement buy logic
-    console.log("Buy stock:", stock.symbol)
-    onClose()
+  const handleBuy = async () => {
+    if (!stock || !companyId) return;
+    
+    try {
+      // Implement buy logic
+      console.log("Buying stock:", stock.symbol);
+      
+      // For now, buying 1 share - you can enhance this with quantity input
+      const buyData = {
+        user_id: "rlzmyhfuxiv279l", // Replace with actual user ID
+        company_id: companyId,
+        quantity: 1,
+        buy_price: stock.price,
+        buy_date: new Date().toISOString(),
+        sell_price: 0,
+        sell_date: ""
+      };
+
+      await pb.collection('user_stocks_holding').create(buyData);
+      
+      console.log("Stock purchased successfully!");
+      
+      // Call the callback to trigger data refetch
+      if (onStockTransaction) {
+        onStockTransaction();
+      }
+      
+      onClose();
+    } catch (error) {
+      console.error("Error buying stock:", error);
+    }
   }
 
-  const handleSell = () => {
-    // Implement sell logic
-    console.log("Sell stock:", stock.symbol)
-    onClose()
+  const handleSell = async () => {
+    if (!stock || !companyId) return;
+    
+    try {
+      // Implement sell logic
+      console.log("Selling stock:", stock.symbol);
+      
+      // Find user's holdings for this stock
+      const holdings = await pb.collection('user_stocks_holding').getList(1, 50, {
+        filter: `company_id = "${companyId}" && user_id = "rlzmyhfuxiv279l" && sell_date = ""`,
+      });
+
+      if (holdings.items.length > 0) {
+        // Sell the first available holding (you can enhance this logic)
+        const holdingToSell = holdings.items[0];
+        
+        await pb.collection('user_stocks_holding').update(holdingToSell.id, {
+          sell_price: stock.price,
+          sell_date: new Date().toISOString()
+        });
+        
+        console.log("Stock sold successfully!");
+        
+        // Call the callback to trigger data refetch
+        if (onStockTransaction) {
+          onStockTransaction();
+        }
+        
+        onClose();
+      } else {
+        console.log("No holdings found to sell");
+      }
+    } catch (error) {
+      console.error("Error selling stock:", error);
+    }
   }
 
   const handleAddToWatchlist = () => {
@@ -211,6 +325,68 @@ export function StockModal({ stock, isOpen, onClose, companyHistory = [] }: Stoc
 
         <div className="space-y-6">
 
+
+          <Separator />
+
+          {/* User Holdings Information */}
+          {currentHolding && (
+            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <h3 className="font-semibold mb-3 text-blue-800 flex items-center gap-2">
+                <ShoppingCart className="w-4 h-4" />
+                Your Holdings
+              </h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="text-center">
+                  <p className="text-sm text-blue-600 mb-1">Quantity</p>
+                  <p className="font-semibold text-blue-800">{currentHolding.quantity}</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-sm text-blue-600 mb-1">Buy Price</p>
+                  <p className="font-semibold text-blue-800">₹{currentHolding.buy_price.toLocaleString("en-IN")}</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-sm text-blue-600 mb-1">Investment</p>
+                  <p className="font-semibold text-blue-800">
+                    ₹{(currentHolding.buy_price * currentHolding.quantity).toLocaleString("en-IN")}
+                  </p>
+                </div>
+                <div className="text-center">
+                  <p className="text-sm text-blue-600 mb-1">Current Value</p>
+                  <p className="font-semibold text-blue-800">
+                    ₹{(stock.price * currentHolding.quantity).toLocaleString("en-IN")}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3 pt-3 border-t border-blue-200">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-blue-600">P&L:</span>
+                  <span className={`font-semibold ${
+                    ((stock.price * currentHolding.quantity) - (currentHolding.buy_price * currentHolding.quantity)) >= 0 
+                      ? 'text-green-600' 
+                      : 'text-red-600'
+                  }`}>
+                    {((stock.price * currentHolding.quantity) - (currentHolding.buy_price * currentHolding.quantity)) >= 0 ? '+' : ''}
+                    ₹{Math.abs((stock.price * currentHolding.quantity) - (currentHolding.buy_price * currentHolding.quantity)).toLocaleString("en-IN")}
+                    {' '}
+                    ({(((stock.price - currentHolding.buy_price) / currentHolding.buy_price) * 100).toFixed(2)}%)
+                  </span>
+                </div>
+                <div className="flex justify-between items-center mt-1">
+                  <span className="text-xs text-blue-500">Bought on:</span>
+                  <span className="text-xs text-blue-600">
+                    {new Date(currentHolding.buy_date).toLocaleDateString("en-IN", {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
           <Separator />
 
           {/* Stock Graph */}
@@ -230,6 +406,8 @@ export function StockModal({ stock, isOpen, onClose, companyHistory = [] }: Stoc
               priceData={currentPriceData}
               timeframe={selectedTimeframe}
               onTimeframeChange={setSelectedTimeframe}
+              companyId={companyId}
+              onHoldingsUpdate={refetchUserHoldings}
             />
           )}
 
