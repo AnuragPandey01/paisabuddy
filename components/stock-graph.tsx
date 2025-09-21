@@ -1,16 +1,20 @@
 "use client"
 
-import { TrendingUp, TrendingDown, Clock } from "lucide-react"
+import { useState, useEffect } from "react"
+import { TrendingUp, TrendingDown, Clock, X } from "lucide-react"
 import { CartesianGrid, LabelList, Line, LineChart, XAxis, YAxis } from "recharts"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import {
   ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
+import pb from "@/lib/pb"
 
 interface StockPrice {
   time: string
@@ -26,6 +30,8 @@ interface StockGraphProps {
   priceData: StockPrice[]
   timeframe?: "1W" | "1M" | "3M" | "1Y"
   onTimeframeChange?: (timeframe: "1W" | "1M" | "3M" | "1Y") => void
+  companyId?: string
+  onHoldingsUpdate?: () => void
 }
 
 const chartConfig = {
@@ -43,7 +49,121 @@ export function StockGraph({
   priceData,
   timeframe = "1W",
   onTimeframeChange,
+  companyId,
+  onHoldingsUpdate,
 }: StockGraphProps) {
+  const [showBuyForm, setShowBuyForm] = useState(false)
+  const [buyFormData, setBuyFormData] = useState({
+    price: currentPrice,
+    quantity: 1
+  })
+
+  useEffect(() => {
+    if (!showBuyForm) {
+      setBuyFormData(prev => ({
+        ...prev,
+        price: currentPrice
+      }))
+    }
+  }, [currentPrice, showBuyForm])
+
+  const handleBuyClick = () => {
+    setBuyFormData({
+      price: currentPrice,
+      quantity: 1
+    })
+    setShowBuyForm(true)
+  }
+
+  const handleBuyFormChange = (field: string, value: string | number) => {
+    setBuyFormData(prev => ({
+      ...prev,
+      [field]: value
+    }))
+  }
+
+  const handleBuySubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    
+    // Form validation
+    if (buyFormData.quantity <= 0) {
+      alert('Please enter a valid quantity greater than 0')
+      return
+    }
+    
+    try {
+      // First, try to find existing record for this user and company
+      const existingRecords = await pb.collection('user_stocks_holding').getList(1, 1, {
+        filter: `user_id = "${pb.authStore.model?.id}" && company_id = "${companyId}"`
+      });
+      
+      let record;
+      if (existingRecords.items.length > 0) {
+        // Update existing record - ADD to existing quantity and calculate weighted average price
+        const existingRecord = existingRecords.items[0];
+        const existingQuantity = existingRecord.quantity || 0;
+        const existingBuyPrice = existingRecord.buy_price || 0;
+        
+        // Calculate new totals
+        const newQuantity = existingQuantity + buyFormData.quantity;
+        const existingInvestment = existingQuantity * existingBuyPrice;
+        const newInvestment = buyFormData.quantity * buyFormData.price;
+        const totalInvestment = existingInvestment + newInvestment;
+        
+        // Calculate weighted average buy price
+        const weightedAverageBuyPrice = totalInvestment / newQuantity;
+        
+        const data = {
+          company_id: companyId || "RELATION_RECORD_ID",
+          buy_price: weightedAverageBuyPrice, // Weighted average of all purchases
+          sell_price: null,
+          buy_date: new Date().toISOString(), // Update to latest purchase date
+          sell_date: null,
+          quantity: newQuantity, // Add to existing quantity
+          user_id: pb.authStore.model?.id || "RELATION_RECORD_ID"
+        }
+        
+        const recordId = existingRecord.id;
+        console.log(`Updating existing record: ${recordId}`);
+        console.log(`Previous: ${existingQuantity} shares at ₹${existingBuyPrice.toFixed(2)} each`);
+        console.log(`Adding: ${buyFormData.quantity} shares at ₹${buyFormData.price.toFixed(2)} each`);
+        console.log(`New: ${newQuantity} shares at weighted avg ₹${weightedAverageBuyPrice.toFixed(2)} each`);
+        
+        record = await pb.collection('user_stocks_holding').update(recordId, data);
+      } else {
+        // Create new record if none exists
+        const data = {
+          company_id: companyId || "RELATION_RECORD_ID",
+          buy_price: buyFormData.price,
+          sell_price: null,
+          buy_date: new Date().toISOString(),
+          sell_date: null,
+          quantity: buyFormData.quantity,
+          user_id: pb.authStore.model?.id || "RELATION_RECORD_ID"
+        }
+        
+        console.log('Creating new record for first-time purchase');
+        record = await pb.collection('user_stocks_holding').create(data);
+      }
+      
+      console.log('Buy order processed:', record);
+      
+      setShowBuyForm(false)
+      setBuyFormData({
+        price: currentPrice,
+        quantity: 1
+      })
+      
+      // Trigger holdings refresh in parent component
+      if (onHoldingsUpdate) {
+        onHoldingsUpdate();
+      }
+      
+    } catch (error) {
+      console.error('Error processing buy order:', error)
+    }
+  }
+
   const timeframes = ["1W", "1M", "3M", "1Y"] as const
   const isPositive = priceChange >= 0
 
@@ -197,13 +317,91 @@ export function StockGraph({
         </ChartContainer>
       </CardContent>
       <div className="grid grid-cols-2 gap-3">
-        <Button className="bg-green-600 text-white hover:bg-green-700">
-  Buy
-</Button>
-<Button className="bg-red-600 text-white hover:bg-red-700">
-  Sell
-</Button>
+        <Button 
+          className="bg-green-600 text-white hover:bg-green-700"
+          onClick={handleBuyClick}
+        >
+          Buy
+        </Button>
+        <Button className="bg-red-600 text-white hover:bg-red-700">
+          Sell
+        </Button>
       </div>
+
+      {/* Buy Form Modal */}
+      {showBuyForm && (
+        <div className="mt-6 p-6 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-semibold text-green-800">Buy {stockSymbol}</h3>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowBuyForm(false)}
+              className="text-green-600 hover:text-green-800"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+          </div>
+          
+          <form onSubmit={handleBuySubmit} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="buy-price" className="text-sm font-medium text-green-700">
+                  Buy Price (₹)
+                </Label>
+                <Input
+                  id="buy-price"
+                  type="number"
+                  step="0.01"
+                  value={buyFormData.price}
+                  readOnly
+                  className="border-green-300 bg-gray-50 cursor-not-allowed"
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="buy-quantity" className="text-sm font-medium text-green-700">
+                  Quantity
+                </Label>
+                <Input
+                  id="buy-quantity"
+                  type="number"
+                  min="1"
+                  value={buyFormData.quantity}
+                  onChange={(e) => handleBuyFormChange('quantity', parseInt(e.target.value) || 1)}
+                  className="border-green-300 focus:border-green-500 focus:ring-green-500"
+                />
+              </div>
+            </div>
+            
+            <div className="bg-white/50 p-4 rounded-lg">
+              <div className="flex justify-between items-center text-sm text-green-700">
+                <span>Total Amount:</span>
+                <span className="font-semibold text-lg">
+                  ₹{(buyFormData.price * buyFormData.quantity).toLocaleString("en-IN")}
+                </span>
+              </div>
+            </div>
+            
+            <div className="flex gap-3 pt-2">
+              <Button
+                type="submit"
+                className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+              >
+                Confirm Buy Order
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowBuyForm(false)}
+                className="border-green-300 text-green-700 hover:bg-green-50"
+              >
+                Cancel
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Stats Footer */}
       <CardFooter className="pt-4 border-t border-gray-100">
