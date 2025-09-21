@@ -112,25 +112,39 @@ export default function DashboardPage() {
   const fetchUserStockHoldings = async () => {
     setIsLoadingStocks(true);
     try {
+      // Check if user is authenticated
+      if (!pb.authStore.model?.id) {
+        console.log('User not authenticated');
+        setUserStockHoldings([]);
+        return;
+      }
+
       // Fetch all records from user_stocks_holding collection with expanded company data
-      const response = await pb.collection('user_stocks_holding').getFullList({expand: 'company_id'});
+      const response = await pb.collection('user_stocks_holding').getFullList({
+        expand: 'company_id',
+        filter: `user_id = "${pb.authStore.model.id}"`
+      });
       
       console.log('API Response:', response);
-      const holdings = response.items || [];
+      const holdings = Array.isArray(response) ? response : [];
       console.log('User Stock Holdings:', holdings);
       
       if (holdings.length > 0) {
+        console.log('Processing holdings:', holdings);
         // Extract company data from expanded fields
         const companiesData: {[key: string]: any} = {};
         const companyIds: string[] = [];
         
         holdings.forEach(holding => {
+          console.log('Processing holding:', holding);
+          console.log('Expand data:', holding.expand);
           if (holding.expand?.company_id) {
             companiesData[holding.company_id] = holding.expand.company_id;
             companyIds.push(holding.company_id);
           }
         });
         
+        console.log('Companies data:', companiesData);
         setCompanies(companiesData);
         
         // Check if we have cached prices from today
@@ -203,9 +217,11 @@ export default function DashboardPage() {
         setPortfolioValue(100000);
       }
       
+      console.log('Final holdings being set:', holdings);
       setUserStockHoldings(holdings);
     } catch (error) {
       console.error('Error fetching user stock holdings:', error);
+      setUserStockHoldings([]);
     } finally {
       setIsLoadingStocks(false);
     }
@@ -434,7 +450,7 @@ export default function DashboardPage() {
                         <div className="w-8 h-8 border-4 border-paisabuddy-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
                         <p className="text-gray-600">Loading stock holdings...</p>
                       </div>
-                    ) : userStockHoldings.length > 0 ? (
+                    ) : userStockHoldings && userStockHoldings.length > 0 ? (
                       <div className="space-y-4">
                         {/* Portfolio Summary */}
                         <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4 mb-4">

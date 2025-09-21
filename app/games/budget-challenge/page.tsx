@@ -28,21 +28,21 @@ interface GameState {
 }
 
 const gameItems: Item[] = [
-  { id: "1", name: "Rent", cost: 1200, category: "need", icon: "🏠" },
-  { id: "2", name: "Groceries", cost: 400, category: "need", icon: "🛒" },
-  { id: "3", name: "Gaming Console", cost: 500, category: "want", icon: "🎮" },
-  { id: "4", name: "Designer Shoes", cost: 300, category: "want", icon: "👟" },
-  { id: "5", name: "Utilities", cost: 150, category: "need", icon: "💡" },
-  { id: "6", name: "Transportation", cost: 200, category: "need", icon: "🚗" },
-  { id: "7", name: "Coffee Subscription", cost: 50, category: "want", icon: "☕" },
-  { id: "8", name: "Health Insurance", cost: 300, category: "need", icon: "🏥" },
-  { id: "9", name: "Netflix", cost: 15, category: "want", icon: "📺" },
-  { id: "10", name: "Emergency Savings", cost: 200, category: "need", icon: "💰" }
+  { id: "1", name: "Rent", cost: 12000, category: "need", icon: "🏠" },
+  { id: "2", name: "Groceries", cost: 4000, category: "need", icon: "🛒" },
+  { id: "3", name: "Gaming Console", cost: 5000, category: "want", icon: "🎮" },
+  { id: "4", name: "Designer Shoes", cost: 3000, category: "want", icon: "👟" },
+  { id: "5", name: "Utilities", cost: 1500, category: "need", icon: "💡" },
+  { id: "6", name: "Transportation", cost: 2000, category: "need", icon: "🚗" },
+  { id: "7", name: "Coffee Subscription", cost: 500, category: "want", icon: "☕" },
+  { id: "8", name: "Health Insurance", cost: 3000, category: "need", icon: "🏥" },
+  { id: "9", name: "Netflix", cost: 150, category: "want", icon: "📺" },
+  { id: "10", name: "Emergency Savings", cost: 2000, category: "need", icon: "💰" }
 ]
 
 export default function BudgetChallengePage() {
   const [gameState, setGameState] = useState<GameState>({
-    budget: 2500,
+    budget: 25000,
     spent: 0,
     items: gameItems,
     selectedItems: [],
@@ -106,7 +106,7 @@ export default function BudgetChallengePage() {
     let score = 0
     score += needs.length * 20 // 20 points per need
     score += Math.min(wants.length, 2) * 10 // 10 points per want (max 2)
-    score += Math.floor(remainingBudget / 10) // 1 point per $10 saved
+    score += Math.floor(remainingBudget / 100) // 1 point per ₹100 saved
     
     return Math.max(0, score)
   }
@@ -128,7 +128,7 @@ export default function BudgetChallengePage() {
 
   const resetGame = () => {
     setGameState({
-      budget: 2500,
+      budget: 25000,
       spent: 0,
       items: gameItems,
       selectedItems: [],
@@ -187,15 +187,15 @@ export default function BudgetChallengePage() {
                   <div>
                     <div className="flex justify-between text-sm mb-2">
                       <span>Monthly Budget</span>
-                      <span className="font-bold">${gameState.budget}</span>
+                      <span className="font-bold">₹{gameState.budget.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-sm mb-2">
                       <span>Spent</span>
-                      <span className="text-red-600">${gameState.spent}</span>
+                      <span className="text-red-600">₹{gameState.spent.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between text-sm mb-2">
                       <span>Remaining</span>
-                      <span className="text-green-600">${getRemainingBudget()}</span>
+                      <span className="text-green-600">₹{getRemainingBudget().toLocaleString()}</span>
                     </div>
                     <Progress value={getBudgetPercentage()} className="h-3" />
                   </div>
@@ -250,7 +250,7 @@ export default function BudgetChallengePage() {
                               {item.category}
                             </Badge>
                           </div>
-                          <span className="text-sm font-bold">${item.cost}</span>
+                          <span className="text-sm font-bold">₹{item.cost.toLocaleString()}</span>
                         </div>
                       ))}
                     </div>
@@ -290,7 +290,7 @@ export default function BudgetChallengePage() {
                             </Badge>
                           </div>
                         </div>
-                        <span className="text-lg font-bold">${item.cost}</span>
+                        <span className="text-lg font-bold">₹{item.cost.toLocaleString()}</span>
                       </div>
                     </div>
                   ))}
@@ -319,11 +319,11 @@ export default function BudgetChallengePage() {
             <div className="grid md:grid-cols-3 gap-4 text-sm">
               <div>
                 <h4 className="font-medium mb-2">🎯 Goal</h4>
-                <p>Create a balanced budget that covers your needs while staying within your $2,500 monthly budget.</p>
+                <p>Create a balanced budget that covers your needs while staying within your ₹25,000 monthly budget.</p>
               </div>
               <div>
                 <h4 className="font-medium mb-2">🏆 Scoring</h4>
-                <p>Earn points for including needs (20 pts each), some wants (10 pts each), and saving money (1 pt per $10).</p>
+                <p>Earn points for including needs (20 pts each), some wants (10 pts each), and saving money (1 pt per ₹100).</p>
               </div>
               <div>
                 <h4 className="font-medium mb-2">🎮 Controls</h4>
