@@ -686,7 +686,7 @@ export default function DashboardPage() {
                 </Card>
 
                 {/* Learning Progress */}
-                <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
+                {/* <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
                   <CardHeader className="pb-3">
                     <CardTitle className="flex items-center gap-2 text-lg">
                       <Award className="w-5 h-5 text-paisabuddy-mint" />
@@ -735,7 +735,7 @@ export default function DashboardPage() {
                       ))}
                     </div>
                   </CardContent>
-                </Card>
+                </Card> */}
 
                 {/* Market Highlights */}
                 <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">

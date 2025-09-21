@@ -29,7 +29,7 @@ export function FinanceGames() {
       xp: "50+ XP"
     },
     {
-      title: "Investment Simulator",
+      title: "STAX",
       description: "Build wealth over 20 years in 20 minutes with realistic market conditions",
       icon: Gamepad2,
       iconColor: "text-purple-600",

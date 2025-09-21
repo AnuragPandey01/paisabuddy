@@ -103,7 +103,7 @@ export default function LearnPage() {
       <div className="min-h-screen bg-gradient-to-br from-paisabuddy-lavender via-white to-paisabuddy-lavender/50">
         <SandboxHeader />
 
-      <div className="pt-20 pb-8 px-4">
+      <div className="pt-8 pb-8 px-4">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
@@ -111,12 +111,12 @@ export default function LearnPage() {
               <h1 className="text-3xl font-bold text-gray-900 mb-2">Learn Finance</h1>
               <p className="text-gray-600">Master personal finance through interactive lessons</p>
             </div>
-            <Link href="/dashboard">
+            {/* <Link href="/dashboard">
               <Button variant="outline" className="rounded-xl bg-transparent">
                 <Home className="w-4 h-4 mr-2" />
                 Dashboard
               </Button>
-            </Link>
+            </Link> */}
           </div>
 
           <div className="grid lg:grid-cols-4 gap-6">
