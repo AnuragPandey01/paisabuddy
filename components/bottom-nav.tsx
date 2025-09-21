@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Shield, GraduationCap, Gamepad2, IndianRupee  } from "lucide-react";
+import { Home, Shield, GraduationCap, Gamepad2, IndianRupee, User } from "lucide-react";
 
 export function BottomNav() {
   const pathname = usePathname();
@@ -16,6 +16,7 @@ export function BottomNav() {
     { href: "/learn", label: "Learn", icon: GraduationCap },
     { href: "/expense", label: "Expense", icon: IndianRupee  },
     { href: "/simulator", label: "Simulator", icon: Gamepad2 },
+    { href: "/profile", label: "Profile", icon: User },
   ];
 
   return (
