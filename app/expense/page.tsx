@@ -13,6 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
 import {
   Select,
   SelectContent,
@@ -194,6 +195,7 @@ const clearPendingSync = () => {
 };
 
 export default function ExpensePage() {
+  const { toast } = useToast();
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [budget, setBudget] = useState<Budget>({
     needs: 50000,
@@ -227,6 +229,39 @@ export default function ExpensePage() {
   const needsSpent = calculateSpending("need") || 0;
   const wantsSpent = calculateSpending("want") || 0;
   const savingsSpent = calculateSpending("savings") || 0;
+
+  // Handle monthly income changes
+  const handleIncomeChange = useCallback((newIncome: number) => {
+    setMonthlyIncome(newIncome);
+    
+    // Automatically update budget according to 50/30/20 rule
+    const newBudget: Budget = {
+      needs: Math.round(newIncome * 0.5), // 50% for needs
+      wants: Math.round(newIncome * 0.3), // 30% for wants
+      savings: Math.round(newIncome * 0.2), // 20% for savings
+    };
+    setBudget(newBudget);
+    
+    // Show toast notification about budget update
+    toast({
+      title: "Budget Updated! 💰",
+      description: `Your budget has been automatically adjusted to follow the 50/30/20 rule: Needs ₹${newBudget.needs.toLocaleString()}, Wants ₹${newBudget.wants.toLocaleString()}, Savings ₹${newBudget.savings.toLocaleString()}`,
+      duration: 4000,
+    });
+    
+    // Save to local storage immediately
+    const currentData = loadFromLocalStorage();
+    const updatedData = {
+      expenses,
+      budget: newBudget,
+      monthlyIncome: newIncome,
+      totalXP,
+      achievements,
+      currentStreak,
+      lastSync: new Date().toISOString(),
+    };
+    saveToLocalStorage(updatedData);
+  }, [expenses, totalXP, achievements, currentStreak, toast]);
 
   const needsPercentage = (needsSpent / budget.needs) * 100;
   const wantsPercentage = (wantsSpent / budget.wants) * 100;
@@ -662,6 +697,7 @@ export default function ExpensePage() {
                       totalSpent={needsSpent + wantsSpent + savingsSpent}
                       monthlyIncome={monthlyIncome}
                       savingsRate={(savingsSpent / monthlyIncome) * 100}
+                      onIncomeChange={handleIncomeChange}
                     />
                   </div>
                 </TabsContent>
@@ -1022,13 +1058,38 @@ function QuickStats({
   totalSpent,
   monthlyIncome,
   savingsRate,
+  onIncomeChange,
 }: {
   totalSpent: number;
   monthlyIncome: number;
   savingsRate: number;
+  onIncomeChange: (newIncome: number) => void;
 }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingIncome, setEditingIncome] = useState(monthlyIncome.toString());
+  
   const remainingBudget = monthlyIncome - totalSpent;
   const spentPercentage = (totalSpent / monthlyIncome) * 100;
+
+  const handleSaveIncome = () => {
+    const newIncome = parseFloat(editingIncome);
+    if (!isNaN(newIncome) && newIncome > 0) {
+      onIncomeChange(newIncome);
+      setIsEditing(false);
+    } else {
+      setEditingIncome(monthlyIncome.toString());
+      setIsEditing(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingIncome(monthlyIncome.toString());
+    setIsEditing(false);
+  };
+
+  useEffect(() => {
+    setEditingIncome(monthlyIncome.toString());
+  }, [monthlyIncome]);
 
   return (
     <Card className="rounded-2xl border-0 shadow-paisabuddy bg-white/80 backdrop-blur-sm">
@@ -1042,6 +1103,65 @@ function QuickStats({
       </CardHeader>
       <CardContent>
         <div className="space-y-5">
+          {/* Monthly Budget/Income - Editable */}
+          <div className="p-3 bg-paisabuddy-primary/10 rounded-xl border border-paisabuddy-primary/20">
+            <div className="flex justify-between items-center">
+              <div className="flex items-center gap-2">
+                <IndianRupee className="h-5 w-5 text-paisabuddy-primary" />
+                <div>
+                  <span className="text-gray-700 font-medium">Monthly Budget</span>
+                  <p className="text-xs text-gray-500 mt-0.5">Auto-adjusts with 50/30/20 rule</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                {isEditing ? (
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="number"
+                      value={editingIncome}
+                      onChange={(e) => setEditingIncome(e.target.value)}
+                      className="w-28 h-8 text-right font-bold text-lg"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') handleSaveIncome();
+                        if (e.key === 'Escape') handleCancelEdit();
+                      }}
+                      autoFocus
+                    />
+                    <Button
+                      size="sm"
+                      onClick={handleSaveIncome}
+                      className="h-8 px-2 bg-paisabuddy-primary hover:bg-paisabuddy-primary/90"
+                    >
+                      <CheckCircle className="h-3 w-3" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={handleCancelEdit}
+                      className="h-8 px-2"
+                    >
+                      <AlertTriangle className="h-3 w-3" />
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold text-xl text-paisabuddy-primary">
+                      ₹{monthlyIncome.toLocaleString()}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setIsEditing(true)}
+                      className="h-8 px-2 hover:bg-paisabuddy-primary/10"
+                    >
+                      <Activity className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
           <div className="flex justify-between items-center p-3 bg-paisabuddy-rose/10 rounded-xl border border-paisabuddy-rose/20">
             <div className="flex items-center gap-2">
               <TrendingDown className="h-5 w-5 text-paisabuddy-rose" />

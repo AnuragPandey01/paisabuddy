@@ -11,8 +11,9 @@ import { Play } from 'lucide-react'
 import SipCalculator from './sip-calculator'
 import pb from '@/lib/pb'
 import { id } from 'date-fns/locale'
+import { set } from 'date-fns'
 
-const Sip = () => {
+const Sip = ({trigger}) => {
   const [searchQuery, setSearchQuery] = useState('')
   
   // SIP Purchase Modal States
@@ -70,7 +71,7 @@ const Sip = () => {
       }
     } 
     getData()
-  }, [refreshFlag])
+  }, [trigger])
 
   const filteredSuggestions = sipSuggestions.filter((sip: any) => 
     sip.name.toLowerCase().includes(searchQuery.toLowerCase()) ||

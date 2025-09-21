@@ -9,9 +9,10 @@ import { TrendingUp, PieChart, Repeat, GraduationCap } from "lucide-react"
 interface TabNavigationProps {
   activeTab?: string
   onTabChange?: Dispatch<SetStateAction<string>>
+  setTrigger: any
 }
 
-export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
+export function TabNavigation({ activeTab, onTabChange, setTrigger }: TabNavigationProps) {
   const pathname = usePathname()
 
   const tabs = [

@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Suspense } from "react";
 import { BottomNav } from "@/components/bottom-nav";
 import { Chatbot } from "@/components/chatbot";
+import { Toaster } from "@/components/ui/toaster";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -38,6 +39,7 @@ export default function RootLayout({
         <Suspense fallback={null}>{children}</Suspense>
         <BottomNav />
         <Chatbot />
+        <Toaster />
         <Analytics />
       </body>
     </html>
