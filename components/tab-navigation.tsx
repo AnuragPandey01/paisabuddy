@@ -102,18 +102,6 @@ export function TabNavigation({ activeTab, onTabChange }: TabNavigationProps) {
           </div>
         )
       })}
-      
-      {/* Desktop Stats - right aligned */}
-      <div className="hidden xl:flex items-center gap-6 ml-auto px-6 text-xs text-muted-foreground">
-        <div className="flex items-center gap-2">
-          <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
-          <span>NIFTY 50: +0.85%</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-          <span>SENSEX: +1.2%</span>
-        </div>
-      </div>
     </nav>
   )
 }
