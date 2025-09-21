@@ -10,12 +10,13 @@ import { getSeedData, type SeedData } from "@/lib/data"
 import PrivateRoute from "@/components/PrivateRoutes"
 import { FinanceGames } from "@/components/games/finance-games"
 import Link from "next/link"
-import { BookOpen, Clock, Award, Play, Home, Star } from "lucide-react"
+import { BookOpen, Clock, Award, Play, Home, Star, GraduationCap, Gamepad2 } from "lucide-react"
 
 export default function LearnPage() {
   const [seedData, setSeedData] = useState<SeedData | null>(null)
   const [completedLessons, setCompletedLessons] = useState<string[]>([])
   const [totalXP, setTotalXP] = useState(0)
+  const [activeSection, setActiveSection] = useState<'learning' | 'games'>('learning')
 
   useEffect(() => {
     getSeedData().then(setSeedData)
@@ -108,7 +109,40 @@ export default function LearnPage() {
                 </CardContent>
               </Card>
 
-              <FinanceGames />
+              {/* Section Tabs */}
+              <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm mb-6">
+                <CardHeader>
+                  <CardTitle className="text-lg">Sections</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    <Button
+                      variant={activeSection === 'learning' ? 'default' : 'outline'}
+                      className={`w-full justify-start rounded-xl ${
+                        activeSection === 'learning'
+                          ? 'gradient-paisabuddy text-white'
+                          : 'bg-transparent hover:bg-paisabuddy-lavender/30'
+                      }`}
+                      onClick={() => setActiveSection('learning')}
+                    >
+                      <GraduationCap className="w-4 h-4 mr-2" />
+                      Learning
+                    </Button>
+                    <Button
+                      variant={activeSection === 'games' ? 'default' : 'outline'}
+                      className={`w-full justify-start rounded-xl ${
+                        activeSection === 'games'
+                          ? 'gradient-paisabuddy text-white'
+                          : 'bg-transparent hover:bg-paisabuddy-lavender/30'
+                      }`}
+                      onClick={() => setActiveSection('games')}
+                    >
+                      <Gamepad2 className="w-4 h-4 mr-2" />
+                      Games
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
 
               {/* Learning Path */}
               <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm">
@@ -136,86 +170,96 @@ export default function LearnPage() {
 
             {/* Lessons Grid */}
             <div className="lg:col-span-3">
-              <div className="grid md:grid-cols-2 gap-6">
-                {seedData.lessons.map((lesson) => {
-                  const isCompleted = completedLessons.includes(lesson.id)
-                  return (
-                    <Card
-                      key={lesson.id}
-                      className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm hover:shadow-lg transition-all"
-                    >
-                      <CardHeader>
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <CardTitle className="text-lg mb-2">{lesson.title}</CardTitle>
-                            <p className="text-sm text-gray-600 mb-3">{lesson.summary}</p>
-                          </div>
-                          {isCompleted && (
-                            <Badge className="bg-paisabuddy-mint text-white">
-                              <Star className="w-3 h-3 mr-1" />
-                              Done
-                            </Badge>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-4 text-sm text-gray-500">
-                          <div className="flex items-center gap-1">
-                            <Clock className="w-4 h-4" />
-                            {lesson.duration}
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <Award className="w-4 h-4" />
-                            {lesson.xp} XP
-                          </div>
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-4">
-                          <div>
-                            <h4 className="font-medium text-sm mb-2">What you'll learn:</h4>
-                            <ul className="text-sm text-gray-600 space-y-1">
-                              {lesson.slides.slice(0, 3).map((slide, index) => (
-                                <li key={index} className="flex items-center gap-2">
-                                  <div className="w-1.5 h-1.5 bg-paisabuddy-primary rounded-full"></div>
-                                  {slide}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                          <Link href={`/learn/${lesson.id}`}>
-                            <Button
-                              className={`w-full rounded-xl ${
-                                isCompleted
-                                  ? "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                                  : "gradient-paisabuddy text-white"
-                              }`}
-                            >
-                              <Play className="w-4 h-4 mr-2" />
-                              {isCompleted ? "Review Lesson" : "Start Lesson"}
-                            </Button>
-                          </Link>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )
-                })}
-              </div>
-
-              {/* Coming Soon */}
-              <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm mt-6">
-                <CardContent className="p-8 text-center">
-                  <BookOpen className="w-12 h-12 text-paisabuddy-muted mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">More Lessons Coming Soon!</h3>
-                  <p className="text-gray-600 mb-4">
-                    We're constantly adding new content to help you master personal finance
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-2">
-                    <Badge variant="secondary">Tax Planning</Badge>
-                    <Badge variant="secondary">Mutual Funds</Badge>
-                    <Badge variant="secondary">Insurance</Badge>
-                    <Badge variant="secondary">Retirement Planning</Badge>
+              {activeSection === 'learning' && (
+                <>
+                  <div className="grid md:grid-cols-2 gap-6">
+                    {seedData.lessons.map((lesson) => {
+                      const isCompleted = completedLessons.includes(lesson.id)
+                      return (
+                        <Card
+                          key={lesson.id}
+                          className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm hover:shadow-lg transition-all"
+                        >
+                          <CardHeader>
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1">
+                                <CardTitle className="text-lg mb-2">{lesson.title}</CardTitle>
+                                <p className="text-sm text-gray-600 mb-3">{lesson.summary}</p>
+                              </div>
+                              {isCompleted && (
+                                <Badge className="bg-paisabuddy-mint text-white">
+                                  <Star className="w-3 h-3 mr-1" />
+                                  Done
+                                </Badge>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-4 text-sm text-gray-500">
+                              <div className="flex items-center gap-1">
+                                <Clock className="w-4 h-4" />
+                                {lesson.duration}
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Award className="w-4 h-4" />
+                                {lesson.xp} XP
+                              </div>
+                            </div>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="space-y-4">
+                              <div>
+                                <h4 className="font-medium text-sm mb-2">What you'll learn:</h4>
+                                <ul className="text-sm text-gray-600 space-y-1">
+                                  {lesson.slides.slice(0, 3).map((slide, index) => (
+                                    <li key={index} className="flex items-center gap-2">
+                                      <div className="w-1.5 h-1.5 bg-paisabuddy-primary rounded-full"></div>
+                                      {slide}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                              <Link href={`/learn/${lesson.id}`}>
+                                <Button
+                                  className={`w-full rounded-xl ${
+                                    isCompleted
+                                      ? "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                      : "gradient-paisabuddy text-white"
+                                  }`}
+                                >
+                                  <Play className="w-4 h-4 mr-2" />
+                                  {isCompleted ? "Review Lesson" : "Start Lesson"}
+                                </Button>
+                              </Link>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      )
+                    })}
                   </div>
-                </CardContent>
-              </Card>
+
+                  {/* Coming Soon */}
+                  <Card className="rounded-2xl shadow-paisabuddy border-0 bg-white/80 backdrop-blur-sm mt-6">
+                    <CardContent className="p-8 text-center">
+                      <BookOpen className="w-12 h-12 text-paisabuddy-muted mx-auto mb-4" />
+                      <h3 className="text-lg font-semibold text-gray-900 mb-2">More Lessons Coming Soon!</h3>
+                      <p className="text-gray-600 mb-4">
+                        We're constantly adding new content to help you master personal finance
+                      </p>
+                      <div className="flex flex-wrap justify-center gap-2">
+                        <Badge variant="secondary">Tax Planning</Badge>
+                        <Badge variant="secondary">Mutual Funds</Badge>
+                        <Badge variant="secondary">Insurance</Badge>
+                        <Badge variant="secondary">Retirement Planning</Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </>
+              )}
+
+              {activeSection === 'games' && (
+                <div className="space-y-6">
+                  <FinanceGames />
+                </div>
+              )}
             </div>
           </div>
         </div>
