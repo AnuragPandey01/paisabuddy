@@ -113,10 +113,7 @@ export default function DashboardPage() {
     setIsLoadingStocks(true);
     try {
       // Fetch all records from user_stocks_holding collection with expanded company data
-      const response = await pb.collection('user_stocks_holding').getList(1, 500, {
-        sort: '-created',
-        expand: 'company_id'
-      });
+      const response = await pb.collection('user_stocks_holding').getFullList({expand: 'company_id'});
       
       console.log('API Response:', response);
       const holdings = response.items || [];

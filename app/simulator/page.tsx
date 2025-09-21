@@ -78,6 +78,8 @@ export default function PaisabuddyApp() {
   const [selectedSearchIndex, setSelectedSearchIndex] = useState(-1)
   const [stockData, setStockData] = useState<any[]>([])
 
+  console.log("StocksSimulator render - stockData:", stockData)
+
   // Debounced search function
   const debouncedSearch = async (query: string) => {
     if (query.trim() === "") {
@@ -167,8 +169,8 @@ export default function PaisabuddyApp() {
   const refetchUserHoldings = async () => {
     try {
       const resultList = await pb.collection('user_stocks_holding').getFullList({expand: "company_id"});
-      setStockData(resultList.items);
-      console.log("User stock holdings refetched:", resultList.items);
+      setStockData(resultList);
+      console.log("User stock holdings refetched:", resultList[0]);
     } catch (error) {
       console.error("Error refetching user stock holding:", error);
     }
@@ -588,9 +590,7 @@ export default function PaisabuddyApp() {
       default:
         return (
           <div className="space-y-6 lg:space-y-8">
-            {/* Desktop Portfolio Layout */}
             <div className="hidden lg:grid lg:grid-cols-2 gap-8">
-              {/* Left Column - Portfolio Overview */}
               <div className="lg:col-span-2 space-y-6">
                 <PortfolioOverview data={stockData} portfolioValue={portfolioValue} dayChange={dayChange} totalReturns={totalReturns} />
                 <StocksSimulator data={stockData} onStockTransaction={triggerStockDataRefetch} />

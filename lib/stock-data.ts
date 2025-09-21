@@ -165,9 +165,9 @@ export function formatPrice(price: number): string {
 
 // Format volume for display
 export function formatVolume(volume: number): string {
-  if (volume >= 10000000) { // 1 crore
+  if (volume >= 10000000) {
     return `${(volume / 10000000).toFixed(1)}Cr`
-  } else if (volume >= 100000) { // 1 lakh
+  } else if (volume >= 100000) {
     return `${(volume / 100000).toFixed(1)}L`
   } else if (volume >= 1000) { // 1 thousand
     return `${(volume / 1000).toFixed(1)}K`

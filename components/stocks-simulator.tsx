@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button"
 import { StockItem } from "./stock-item"
 import { StockModal } from "./stock-modal"
 import { Filter, ArrowUpDown, TrendingUp, BarChart3 } from "lucide-react"
-import pb from "@/lib/pb"
 
 interface Stock {
   name: string
@@ -64,16 +63,6 @@ export function StocksSimulator({ data, onStockTransaction }: StocksSimulatorPro
             <h2 className="text-lg lg:text-xl font-semibold">Indian Stocks Simulator</h2>
             <p className="text-sm text-muted-foreground hidden lg:block">Practice trading with virtual money</p>
           </div>
-        </div>
-        <div className="flex gap-2 lg:gap-3">
-          <Button variant="outline" size="sm" className="lg:size-default">
-            <Filter className="w-4 h-4 mr-1 lg:mr-2" />
-            <span className="hidden sm:inline">Filter</span>
-          </Button>
-          <Button variant="outline" size="sm" className="lg:size-default">
-            <ArrowUpDown className="w-4 h-4 mr-1 lg:mr-2" />
-            <span className="hidden sm:inline">Sort</span>
-          </Button>
         </div>
       </div>
 

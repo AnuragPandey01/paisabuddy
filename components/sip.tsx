@@ -185,7 +185,6 @@ const Sip = () => {
                     </div>
                     <h2 className="text-2xl lg:text-3xl font-bold text-foreground">
                       ₹{activeSIPs.reduce((total: number, sip: any) => {
-                        // For stock holdings, we'll show total investment amount
                         return total + (sip.total_investment || 0);
                       }, 0).toLocaleString()}
                     </h2>

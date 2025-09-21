@@ -87,7 +87,7 @@ export function StockGraph({
     if (!companyId) return null
     
     try {
-      const existingRecords = await pb.collection('user_stocks_holding').getList(1, 1, {
+      const existingRecords = await pb.collection('user_stocks_holding').getList(1, 50, {
         filter: `user_id = "${pb.authStore.model?.id}" && company_id = "${companyId}"`,
       })
       
