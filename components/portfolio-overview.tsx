@@ -61,10 +61,10 @@ export function PortfolioOverview({ portfolioValue, dayChange, totalReturns, dat
             <p className="text-sm text-muted-foreground mb-2">VIRTUAL PORTFOLIO</p>
             <div className="flex items-center gap-3">
               <span className="text-4xl font-bold">₹{metrics.currentValue.toLocaleString("en-IN")}</span>
-              <Badge variant="secondary" className="bg-success/20 text-success border-success/30 px-3 py-1">
+              {/* <Badge variant="secondary" className="bg-success/20 text-success border-success/30 px-3 py-1">
                 <Trophy className="w-4 h-4 mr-2" />
                 Level 3 Trader
-              </Badge>
+              </Badge> */}
             </div>
           </div>
           <div className="text-right">

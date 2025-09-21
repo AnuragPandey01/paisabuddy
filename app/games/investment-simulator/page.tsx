@@ -364,7 +364,7 @@ export default function InvestmentSimulatorPage() {
 
       if (action === "buy") {
         const cost = amount
-        if (cost > prev.cash) return prev // Not enough cash
+        if (cost > prev.cash) return prev
 
         const shares = cost / investment.currentPrice
         updatedCash -= cost
