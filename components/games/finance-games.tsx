@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Gamepad2, Trophy, Target, Play } from "lucide-react"
+import { Gamepad2, Trophy, Target, Play, Smartphone, Calculator, TrendingUp } from "lucide-react"
 import Link from "next/link"
 
 export function FinanceGames() {
@@ -37,6 +37,36 @@ export function FinanceGames() {
       buttonText: "Start Simulation",
       buttonClass: "bg-purple-600 hover:bg-purple-700 text-white",
       xp: "150+ XP"
+    },
+    {
+      title: "UPI Master",
+      description: "Process UPI transactions safely and learn payment security fundamentals",
+      icon: Smartphone,
+      iconColor: "text-green-600",
+      href: "/games/upi-master",
+      buttonText: "Start Processing",
+      buttonClass: "bg-green-600 hover:bg-green-700 text-white",
+      xp: "120+ XP"
+    },
+    {
+      title: "Tax Detective",
+      description: "Solve income tax calculation cases and master deduction strategies",
+      icon: Calculator,
+      iconColor: "text-orange-600",
+      href: "/games/tax-detective",
+      buttonText: "Solve Cases",
+      buttonClass: "bg-orange-600 hover:bg-orange-700 text-white",
+      xp: "180+ XP"
+    },
+    {
+      title: "Credit Score Hero",
+      description: "Build your credit score from 300 to 800+ through smart financial decisions",
+      icon: TrendingUp,
+      iconColor: "text-indigo-600",
+      href: "/games/credit-score-hero",
+      buttonText: "Start Journey",
+      buttonClass: "bg-indigo-600 hover:bg-indigo-700 text-white",
+      xp: "200+ XP"
     }
   ]
 
@@ -98,10 +128,10 @@ export function FinanceGames() {
             We're developing more interactive financial games to make learning fun
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            <Badge variant="outline">Stock Trading Game</Badge>
-            <Badge variant="outline">Crypto Simulator</Badge>
+            <Badge variant="outline">UPI Security</Badge>
+            <Badge variant="outline">Tax Planning</Badge>
+            <Badge variant="outline">Credit Building</Badge>
             <Badge variant="outline">Retirement Planner</Badge>
-            <Badge variant="outline">Tax Game</Badge>
           </div>
         </CardContent>
       </Card>

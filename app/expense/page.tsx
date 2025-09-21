@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { SandboxHeader } from "@/components/sandbox-header"
 import { 
+  IndianRupee,
   PlusCircle, 
   TrendingDown, 
   PieChart, 
@@ -25,7 +26,6 @@ import {
   CreditCard,
   Trophy,
   Star,
-  DollarSign,
   Home,
   PartyPopper,
   Gem,
@@ -183,7 +183,7 @@ export default function ExpensePage() {
             <div className="space-y-2">
               <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 flex items-center gap-3">
                 <div className="p-3 gradient-paisabuddy rounded-2xl text-white shadow-paisabuddy">
-                  <DollarSign className="h-8 w-8" />
+                  <IndianRupee  className="h-8 w-8" />
                 </div>
                 <span>Expense Tracker</span>
               </h1>
@@ -435,7 +435,7 @@ function AddExpenseForm({ onAddExpense }: AddExpenseFormProps) {
     <form onSubmit={handleSubmit} className="space-y-6 p-2">
       <div className="space-y-2">
         <Label htmlFor="amount" className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <DollarSign className="h-4 w-4" />
+          <IndianRupee className="h-4 w-4" />
           Amount (₹)
         </Label>
         <Input
