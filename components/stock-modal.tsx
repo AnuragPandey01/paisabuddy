@@ -32,6 +32,21 @@ interface Stock {
   rating: number
 }
 
+interface CompanyHistory {
+  collectionId: string
+  collectionName: string
+  id: string
+  company_id: string
+  date: string
+  open: number
+  high: number
+  low: number
+  close: number
+  volume: number
+  created: string
+  updated: string
+}
+
 interface StockPrice {
   time: string
   price: number
@@ -42,19 +57,83 @@ interface StockModalProps {
   stock: Stock | null
   isOpen: boolean
   onClose: () => void
+  companyHistory?: CompanyHistory[]
 }
 
-export function StockModal({ stock, isOpen, onClose }: StockModalProps) {
-  const [selectedTimeframe, setSelectedTimeframe] = useState<"1D" | "1W" | "1M" | "3M" | "1Y">("1D")
+export function StockModal({ stock, isOpen, onClose, companyHistory = [] }: StockModalProps) {
+  const [selectedTimeframe, setSelectedTimeframe] = useState<"1W" | "1M" | "3M" | "1Y">("1W")
   const [stockData, setStockData] = useState<Record<string, StockPrice[]>>({})
   const [loading, setLoading] = useState(false)
   const [marketStatus, setMarketStatus] = useState(getMarketStatus())
 
+  // Transform company history to stock price format
+  const transformHistoryToStockData = (history: CompanyHistory[]): Record<string, StockPrice[]> => {
+    if (!history.length) return {}
+
+    const sortedHistory = [...history].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    
+    const transformedData: StockPrice[] = sortedHistory.map(item => ({
+      time: item.date,
+      price: item.close, // Using close price for the graph
+      volume: item.volume
+    }))
+
+    // Create different timeframe views
+    const now = new Date()
+    const result: Record<string, StockPrice[]> = {}
+    // result["1D"] = transformedData.slice(-1)
+    
+    // 1W - Last 7 days
+    const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+    result["1W"] = transformedData.filter(item => new Date(item.time) >= oneWeekAgo)
+    
+    // 1M - Last 30 days  
+    const oneMonthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
+    result["1M"] = transformedData.filter(item => new Date(item.time) >= oneMonthAgo)
+    
+    // 3M - Last 90 days (should be all data)
+    const threeMonthsAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000)
+    result["3M"] = transformedData.filter(item => new Date(item.time) >= threeMonthsAgo)
+    
+    // 1Y - All available data (same as 3M since we only have 90 days)
+    result["1Y"] = transformedData
+
+    return result
+  }
+
+  // Calculate statistics from historical data
+  const calculateStats = () => {
+    if (companyHistory.length === 0) {
+      return {
+        marketCap: (stock.price * 1000000).toLocaleString("en-IN"),
+        highPrice: stock.price.toLocaleString("en-IN"),
+        lowPrice: stock.price.toLocaleString("en-IN"),
+        avgVolume: "N/A"
+      }
+    }
+
+    const prices = companyHistory.map(h => h.close)
+    const volumes = companyHistory.map(h => h.volume)
+    
+    return {
+      marketCap: (stock.price * 1000000).toLocaleString("en-IN"),
+      highPrice: Math.max(...prices).toLocaleString("en-IN"),
+      lowPrice: Math.min(...prices).toLocaleString("en-IN"),
+      avgVolume: Math.round(volumes.reduce((a, b) => a + b, 0) / volumes.length).toLocaleString("en-IN")
+    }
+  }
+
   // Generate stock data when stock changes
   useEffect(() => {
-    if (stock) {
+    if (stock && companyHistory.length > 0) {
       setLoading(true)
-      // Simulate API call delay
+      // Use real historical data
+      const data = transformHistoryToStockData(companyHistory)
+      setStockData(data)
+      setLoading(false)
+    } else if (stock) {
+      setLoading(true)
+      // Fallback to generated data if no history available
       const timer = setTimeout(() => {
         const data = generateExtendedStockData(stock)
         setStockData(data)
@@ -63,7 +142,7 @@ export function StockModal({ stock, isOpen, onClose }: StockModalProps) {
       
       return () => clearTimeout(timer)
     }
-  }, [stock])
+  }, [stock, companyHistory])
 
   // Update market status every minute
   useEffect(() => {
@@ -158,19 +237,19 @@ export function StockModal({ stock, isOpen, onClose }: StockModalProps) {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="p-4 bg-muted/50 rounded-lg text-center">
               <p className="text-sm text-muted-foreground mb-1">Market Cap</p>
-              <p className="font-semibold">₹{(stock.price * 1000000).toLocaleString("en-IN")}</p>
+              <p className="font-semibold">₹{calculateStats().marketCap}</p>
             </div>
             <div className="p-4 bg-muted/50 rounded-lg text-center">
-              <p className="text-sm text-muted-foreground mb-1">P/E Ratio</p>
-              <p className="font-semibold">{(15 + Math.random() * 20).toFixed(1)}</p>
+              <p className="text-sm text-muted-foreground mb-1">90-Day High</p>
+              <p className="font-semibold">₹{calculateStats().highPrice}</p>
             </div>
             <div className="p-4 bg-muted/50 rounded-lg text-center">
-              <p className="text-sm text-muted-foreground mb-1">Dividend Yield</p>
-              <p className="font-semibold">{(1 + Math.random() * 3).toFixed(2)}%</p>
+              <p className="text-sm text-muted-foreground mb-1">90-Day Low</p>
+              <p className="font-semibold">₹{calculateStats().lowPrice}</p>
             </div>
             <div className="p-4 bg-muted/50 rounded-lg text-center">
-              <p className="text-sm text-muted-foreground mb-1">Beta</p>
-              <p className="font-semibold">{(0.8 + Math.random() * 0.4).toFixed(2)}</p>
+              <p className="text-sm text-muted-foreground mb-1">Avg Volume</p>
+              <p className="font-semibold">{calculateStats().avgVolume}</p>
             </div>
           </div>
 

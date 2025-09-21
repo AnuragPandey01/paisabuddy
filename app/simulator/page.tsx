@@ -16,15 +16,6 @@ import {
   TrendingUp,
   Filter,
   Search,
-  Calendar,
-  Plus,
-  Pause,
-  Play,
-  BookOpen,
-  Trophy,
-  Target,
-  Clock,
-  Star,
 } from "lucide-react"
 import Sip from "@/components/sip"
 import pb from "@/lib/pb"
@@ -53,27 +44,181 @@ interface CompanyData {
   updated: string
 }
 
+interface CompanyHistory {
+  collectionId: string
+  collectionName: string
+  id: string
+  company_id: string
+  date: string
+  open: number
+  high: number
+  low: number
+  close: number
+  volume: number
+  created: string
+  updated: string
+}
+
 export default function PaisabuddyApp() {
   const [activeTab, setActiveTab] = useState("explore")
   const [portfolioValue] = useState(485750)
   const [dayChange] = useState(2.34)
   const [totalReturns] = useState(8.67)
   const [selectedStock, setSelectedStock] = useState<Stock | null>(null)
+  const [selectedStockHistory, setSelectedStockHistory] = useState<CompanyHistory[]>([])
   const [isStockModalOpen, setIsStockModalOpen] = useState(false)
   const [trendingStocks, setTrendingStocks] = useState<CompanyData[]>([])
+  const [stockPrices, setStockPrices] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState(true)
+  const [searchQuery, setSearchQuery] = useState("")
+  const [searchResults, setSearchResults] = useState<CompanyData[]>([])
+  const [searchLoading, setSearchLoading] = useState(false)
+  const [showSearchResults, setShowSearchResults] = useState(false)
+  const [selectedSearchIndex, setSelectedSearchIndex] = useState(-1)
 
-  const handleStockClick = (stockData: CompanyData) => {
-    const stock: Stock = {
-      symbol: stockData.symbol,
-      name: stockData.company_name,
-      price: Math.floor(Math.random() * 2000) + 500, // Generate random price for demo
-      change: (Math.random() * 10 - 5), // Generate random change between -5% to +5%
-      category: stockData.market_cap_category,
-      rating: Math.floor(Math.random() * 2) + 4, // Random rating 4-5
+  // Debounced search function
+  const debouncedSearch = async (query: string) => {
+    if (query.trim() === "") {
+      setSearchResults([])
+      setShowSearchResults(false)
+      return
     }
-    setSelectedStock(stock)
-    setIsStockModalOpen(true)
+
+    setSearchLoading(true)
+    setShowSearchResults(true)
+
+    try {
+      const resultList = await pb.collection('Company').getList(1, 50, {
+        filter: `company_name ~ "${query}" || symbol ~ "${query}"`,
+      })
+      const companies = resultList.items as CompanyData[]
+      setSearchResults(companies)
+    } catch (error) {
+      console.error('Error searching stocks:', error)
+      setSearchResults([])
+    } finally {
+      setSearchLoading(false)
+    }
+  }
+
+  // Search debounce effect
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      debouncedSearch(searchQuery)
+    }, 300) // 300ms debounce
+
+    return () => clearTimeout(timer)
+  }, [searchQuery])
+
+  // Reset selected index when search results change
+  useEffect(() => {
+    setSelectedSearchIndex(-1)
+  }, [searchResults])
+
+  // Handle keyboard navigation
+  const handleSearchKeyDown = (e: React.KeyboardEvent) => {
+    if (!showSearchResults || searchResults.length === 0) return
+
+    switch (e.key) {
+      case 'ArrowDown':
+        e.preventDefault()
+        setSelectedSearchIndex(prev => 
+          prev < searchResults.length - 1 ? prev + 1 : 0
+        )
+        break
+      case 'ArrowUp':
+        e.preventDefault()
+        setSelectedSearchIndex(prev => 
+          prev > 0 ? prev - 1 : searchResults.length - 1
+        )
+        break
+      case 'Enter':
+        e.preventDefault()
+        if (selectedSearchIndex >= 0 && selectedSearchIndex < searchResults.length) {
+          handleStockClick(searchResults[selectedSearchIndex])
+        }
+        break
+      case 'Escape':
+        setShowSearchResults(false)
+        setSelectedSearchIndex(-1)
+        break
+    }
+  }
+
+  // Close search results when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element
+      const searchContainer = document.querySelector('[data-search-container]')
+      if (searchContainer && !searchContainer.contains(target)) {
+        setShowSearchResults(false)
+        setSelectedSearchIndex(-1)
+      }
+    }
+
+    if (showSearchResults) {
+      document.addEventListener('mousedown', handleClickOutside)
+      return () => document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [showSearchResults])
+
+  // Function to fetch company history data
+  const fetchCompanyHistory = async (companyId: string): Promise<CompanyHistory[]> => {
+    try {
+      const resultList = await pb.collection('Company_History').getList(1, 90, {
+        filter: `company_id = "${companyId}"`,
+        sort: '-date', // Get most recent data first
+      });
+      return resultList.items as CompanyHistory[];
+    } catch (error) {
+      console.error('Error fetching company history:', error);
+      return [];
+    }
+  }
+
+  const handleStockClick = async (stockData: CompanyData) => {
+    try {
+      // Close search results when stock is clicked
+      setShowSearchResults(false)
+      
+      // Fetch 90 days of company history data
+      const companyHistory = await fetchCompanyHistory(stockData.id);
+      
+      // Use stored price or get from history
+      let openPrice = stockPrices[stockData.id];
+      if (!openPrice && companyHistory.length > 0) {
+        openPrice = companyHistory[0].open;
+      } else if (!openPrice) {
+        openPrice = Math.floor(Math.random() * 2000) + 500;
+      }
+      
+      const stock: Stock = {
+        symbol: stockData.symbol,
+        name: stockData.company_name,
+        price: openPrice,
+        change: (Math.random() * 10 - 5),
+        category: stockData.market_cap_category,
+        rating: Math.floor(Math.random() * 2) + 4,
+      }
+      
+      setSelectedStock(stock)
+      setSelectedStockHistory(companyHistory)
+      setIsStockModalOpen(true)
+    } catch (error) {
+      console.error('Error handling stock click:', error);
+      setShowSearchResults(false)
+      const stock: Stock = {
+        symbol: stockData.symbol,
+        name: stockData.company_name,
+        price: Math.floor(Math.random() * 2000) + 500,
+        change: (Math.random() * 10 - 5),
+        category: stockData.market_cap_category,
+        rating: Math.floor(Math.random() * 2) + 4,
+      }
+      setSelectedStock(stock)
+      setSelectedStockHistory([])
+      setIsStockModalOpen(true)
+    }
   }
 
   useEffect(() => {
@@ -81,7 +226,24 @@ export default function PaisabuddyApp() {
       try {
         setLoading(true)
         const records = await pb.collection('Company').getList(1, 10);
-        setTrendingStocks(records.items as CompanyData[])
+        const companies = records.items as CompanyData[];
+        
+        // Fetch history for each company and store prices
+        const priceMap: Record<string, number> = {};
+        
+        for (const company of companies) {
+          const history = await fetchCompanyHistory(company.id);
+          if (history.length > 0) {
+            // Use the most recent open price
+            priceMap[company.id] = history[0].open;
+          } else {
+            // Fallback to random price if no history available
+            priceMap[company.id] = Math.floor(Math.random() * 2000) + 500;
+          }
+        }
+        
+        setTrendingStocks(companies);
+        setStockPrices(priceMap);
       } catch (error) {
         console.error('Error fetching company records:', error)
       } finally {
@@ -94,6 +256,7 @@ export default function PaisabuddyApp() {
   const handleCloseStockModal = () => {
     setIsStockModalOpen(false)
     setSelectedStock(null)
+    setSelectedStockHistory([])
   }
 
   const categories = [
@@ -103,87 +266,81 @@ export default function PaisabuddyApp() {
     { name: "Sectoral", count: "50+ sectors", color: "bg-orange-500" },
   ]
 
-  const activeSIPs = [
-    {
-      name: "Reliance Growth SIP",
-      amount: "₹5,000",
-      frequency: "Monthly",
-      nextDate: "25 Sep",
-      returns: "+12.4%",
-      status: "active",
-    },
-    {
-      name: "Tech Sector SIP",
-      amount: "₹3,000",
-      frequency: "Monthly",
-      nextDate: "28 Sep",
-      returns: "+8.7%",
-      status: "active",
-    },
-    {
-      name: "Banking Index SIP",
-      amount: "₹2,500",
-      frequency: "Weekly",
-      nextDate: "22 Sep",
-      returns: "+15.2%",
-      status: "paused",
-    },
-  ]
-
-  const sipSuggestions = [
-    { name: "Diversified Equity", risk: "Moderate", minAmount: "₹500", expectedReturn: "12-15%" },
-    { name: "Large Cap Stable", risk: "Low", minAmount: "₹1,000", expectedReturn: "10-12%" },
-    { name: "Small Cap Growth", risk: "High", minAmount: "₹2,000", expectedReturn: "15-20%" },
-  ]
-
-  const learningPaths = [
-    {
-      title: "Stock Market Basics",
-      progress: 75,
-      lessons: 8,
-      duration: "2 hours",
-      level: "Beginner",
-      xp: 150,
-    },
-    {
-      title: "Technical Analysis",
-      progress: 30,
-      lessons: 12,
-      duration: "4 hours",
-      level: "Intermediate",
-      xp: 300,
-    },
-    {
-      title: "Portfolio Management",
-      progress: 0,
-      lessons: 10,
-      duration: "3 hours",
-      level: "Advanced",
-      xp: 250,
-    },
-  ]
-
-  const achievements = [
-    { name: "First Trade", icon: "🎯", unlocked: true },
-    { name: "Week Streak", icon: "🔥", unlocked: true },
-    { name: "Quiz Master", icon: "🧠", unlocked: false },
-    { name: "Portfolio Pro", icon: "💼", unlocked: false },
-  ]
-
   const renderTabContent = () => {
     switch (activeTab) {
       case "explore":
         return (
           <div className="space-y-6 lg:space-y-8">
             {/* Search and Filter */}
-            <div className="flex gap-3 lg:gap-4 max-w-2xl lg:max-w-4xl">
+            <div className="flex gap-3 lg:gap-4 max-w-2xl lg:max-w-4xl relative" data-search-container>
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                 <input
                   type="text"
                   placeholder="Search stocks, sectors..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={handleSearchKeyDown}
+                  onFocus={() => {
+                    if (searchQuery.trim() && searchResults.length > 0) {
+                      setShowSearchResults(true)
+                    }
+                  }}
                   className="w-full pl-10 pr-4 py-3 lg:py-4 bg-card border border-border rounded-xl text-sm lg:text-base focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  role="combobox"
+                  aria-expanded={showSearchResults}
+                  aria-haspopup="listbox"
+                  aria-activedescendant={selectedSearchIndex >= 0 ? `search-result-${selectedSearchIndex}` : undefined}
                 />
+                
+                {/* Search Results Dropdown */}
+                {showSearchResults && (
+                  <div 
+                    className="absolute top-full left-0 right-0 mt-2 bg-card border border-border rounded-xl shadow-lg max-h-80 overflow-y-auto z-50"
+                    role="listbox"
+                  >
+                    {searchLoading ? (
+                      <div className="p-4 text-center text-muted-foreground">
+                        <Search className="w-5 h-5 animate-spin mx-auto mb-2" />
+                        Searching...
+                      </div>
+                    ) : searchResults.length > 0 ? (
+                      <div className="py-2">
+                        {searchResults.map((stock, index) => (
+                          <div
+                            key={stock.id}
+                            id={`search-result-${index}`}
+                            onClick={() => handleStockClick(stock)}
+                            className={`px-4 py-3 hover:bg-muted cursor-pointer transition-colors flex items-center justify-between ${
+                              index === selectedSearchIndex ? 'bg-muted' : ''
+                            }`}
+                            role="option"
+                            aria-selected={index === selectedSearchIndex}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-gradient-to-br from-primary to-primary/80 rounded-lg flex items-center justify-center">
+                                <span className="text-xs font-bold text-white">{stock.symbol.slice(0, 2)}</span>
+                              </div>
+                              <div>
+                                <h3 className="font-medium text-foreground">{stock.symbol}</h3>
+                                <p className="text-sm text-muted-foreground truncate max-w-[200px]">{stock.company_name}</p>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <Badge variant="secondary" className="text-xs capitalize">
+                                {stock.market_cap_category}
+                              </Badge>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : searchQuery.trim() && !searchLoading ? (
+                      <div className="p-4 text-center text-muted-foreground">
+                        No stocks found for "{searchQuery}"
+                      </div>
+                    ) : null}
+                  </div>
+                )}
               </div>
               <button className="p-3 lg:p-4 bg-card border border-border rounded-xl hover:bg-muted transition-colors">
                 <Filter className="w-4 h-4 text-muted-foreground" />
@@ -239,7 +396,7 @@ export default function PaisabuddyApp() {
                     ))
                   ) : (
                     trendingStocks.map((stock) => {
-                      const randomPrice = Math.floor(Math.random() * 2000) + 500;
+                      const actualPrice = stockPrices[stock.id] || Math.floor(Math.random() * 2000) + 500;
                       const randomChange = (Math.random() * 10 - 5).toFixed(2);
                       const isPositive = parseFloat(randomChange) >= 0;
                       
@@ -268,7 +425,7 @@ export default function PaisabuddyApp() {
                               </div>
                             </div>
                             <div className="text-right">
-                              <p className="font-bold text-foreground text-xl">₹{randomPrice.toLocaleString()}</p>
+                              <p className="font-bold text-foreground text-xl">₹{actualPrice.toLocaleString()}</p>
                               <p className={`text-sm flex items-center gap-1 justify-end ${isPositive ? "text-emerald-500" : "text-red-500"}`}>
                                 {isPositive ? <TrendingUp className="w-4 h-4" /> : <TrendingUp className="w-4 h-4 rotate-180" />}
                                 {isPositive ? '+' : ''}{randomChange}%
@@ -335,7 +492,7 @@ export default function PaisabuddyApp() {
                     ))
                   ) : (
                     trendingStocks.map((stock) => {
-                      const randomPrice = Math.floor(Math.random() * 2000) + 500;
+                      const actualPrice = stockPrices[stock.id] || Math.floor(Math.random() * 2000) + 500;
                       const randomChange = (Math.random() * 10 - 5).toFixed(2);
                       const isPositive = parseFloat(randomChange) >= 0;
                       
@@ -359,7 +516,7 @@ export default function PaisabuddyApp() {
                               </div>
                             </div>
                             <div className="text-right">
-                              <p className="font-semibold text-foreground">₹{randomPrice.toLocaleString()}</p>
+                              <p className="font-semibold text-foreground">₹{actualPrice.toLocaleString()}</p>
                               <p className={`text-sm ${isPositive ? "text-emerald-500" : "text-red-500"}`}>
                                 {isPositive ? '+' : ''}{randomChange}%
                               </p>
@@ -425,6 +582,7 @@ export default function PaisabuddyApp() {
         stock={selectedStock}
         isOpen={isStockModalOpen}
         onClose={handleCloseStockModal}
+        companyHistory={selectedStockHistory}
       />
     </div>
   )
