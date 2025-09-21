@@ -130,6 +130,10 @@
   }
 }
 
+button{
+  cursor: pointer;
+}
+
 /* Paisabuddy theme utilities */
 .bg-paisabuddy-primary {
   background-color: var(--paisabuddy-primary);
